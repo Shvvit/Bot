@@ -23,7 +23,7 @@ if [[ ${#RTL_FILES[@]} -eq 0 ]]; then
     exit 1
 fi
 
-printf "Synthesizing %d SparrowRV RTL files (behavioral flash model excluded).\\n" "${#RTL_FILES[@]}"
+printf "Synthesizing %d SparrowRV RTL files (behavioral flash model excluded).\n" "${#RTL_FILES[@]}"
 yosys -p "read_verilog -I$RTL_DIR ${RTL_FILES[*]} ../rtl/astra_tang_nano_20k_top.v; hierarchy -check -top astra_tang_nano_20k_top; synth_gowin -top astra_tang_nano_20k_top -family gw2a -json ../build/astra.json"
 
 nextpnr-himbaechel \
