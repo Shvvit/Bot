@@ -50,6 +50,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y iverilog gcc-riscv64-unknown-elf
+      - name: Test SparrowRV source preparation patch
+        run: python3 fpga/tests/test_prepare_sparrowrv_iram.py
       - name: Prepare SparrowRV IRAM initialization
         run: python3 fpga/tools/prepare_sparrowrv_iram.py --submodule-root fpga/rtl/vendor/SparrowRV
       - name: Link freestanding ASTRA firmware and build IRAM image
