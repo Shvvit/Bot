@@ -30,4 +30,4 @@ Run synthesis and place-and-route, then inspect:
 - all package-pin and timing warnings;
 - the final timing report for the 27 MHz input clock.
 
-Only after a clean implementation should the generated bitstream be programmed onto the board. The project generator and RTL CI do not replace Gowin synthesis or a physical UART/LED test.
+Only after a clean implementation should the generated bitstream be programmed onto the board. CI now also simulates the complete SparrowRV board wrapper: it waits for the UART shell prompt, sends LED commands over simulated UART RX, and verifies all six active-low LED outputs. This verifies the digital integration in simulation, not electrical behavior on the real board. The project generator and RTL CI do not replace Gowin synthesis or a physical UART/LED test.
