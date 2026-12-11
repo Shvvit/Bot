@@ -1,0 +1,1 @@
+/* ASTRA SparrowRV boot entry placeholder. */
