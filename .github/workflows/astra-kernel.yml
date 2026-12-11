@@ -50,6 +50,9 @@ jobs:
           submodules: recursive
       - name: Install RTL and RV32 toolchains
         run: |
+          # Ignore the runner image's unrelated Microsoft feed: it intermittently
+          # returns HTTP 403 and otherwise blocks Ubuntu package installation.
+          sudo grep -rl 'packages.microsoft.com' /etc/apt/sources.list.d /etc/apt/sources.list 2>/dev/null | xargs -r sudo rm -f
           sudo apt-get update
           sudo apt-get install -y iverilog gcc-riscv64-unknown-elf
       - name: Test SparrowRV source preparation patch
@@ -111,6 +114,9 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Install RV32 compiler and Apicula packer
         run: |
+          # Ignore the runner image's unrelated Microsoft feed: it intermittently
+          # returns HTTP 403 and otherwise blocks Ubuntu package installation.
+          sudo grep -rl 'packages.microsoft.com' /etc/apt/sources.list.d /etc/apt/sources.list 2>/dev/null | xargs -r sudo rm -f
           sudo apt-get update
           sudo apt-get install -y gcc-riscv64-unknown-elf
           python3 -m pip install apycula
