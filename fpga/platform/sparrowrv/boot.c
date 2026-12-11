@@ -10,8 +10,10 @@
 
 #define ASTRA_HEARTBEAT_LED_MASK 0x20u
 #define ASTRA_HEARTBEAT_PERIOD_CYCLES (ASTRA_TN20K_CLOCK_HZ / 2u)
-#define ASTRA_MTIME_CSR 0xB03
-#define ASTRA_MCCTR_CSR 0xB88
+#define UART_TEXT(text) do { \
+    static const char message[] = text; \
+    astra_console_write(message, (uint32_t)(sizeof(message) - 1u)); \
+} while (0)
 
 static astra_kernel_t kernel;
 static astra_arena_t arena;
