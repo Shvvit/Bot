@@ -32,6 +32,7 @@ module tb_astra_sdram_axi_bridge;
     reg operation_active = 0;
     reg operation_is_read = 0;
     integer refreshes = 0;
+    integer writes = 0;
     integer i;
 
     astra_sdram_axi_bridge #(.REFRESH_INTERVAL_CYCLES(20)) dut (
@@ -54,11 +55,13 @@ module tb_astra_sdram_axi_bridge;
             operation_is_read <= 1'b0;
             delay_count <= 0;
             refreshes <= 0;
+            writes <= 0;
             sdram_dout <= 0;
         end else begin
             if (!operation_active && !sdram_busy) begin
                 if (sdram_wr) begin
                     memory[sdram_addr[10:0]] <= sdram_din;
+                    writes <= writes + 1;
                     pending_addr <= sdram_addr;
                     operation_active <= 1'b1;
                     operation_is_read <= 1'b0;
@@ -97,6 +100,7 @@ module tb_astra_sdram_axi_bridge;
         begin
             @(negedge clk); awaddr = address; awvalid = 1'b1;
             repeat (2) @(posedge clk);
+            if (awready || wready) $fatal(1, "write was acknowledged before SDRAM completion");
         end
     endtask
 
@@ -135,6 +139,8 @@ module tb_astra_sdram_axi_bridge;
             $fatal(1, "write/strobe test failed: %02x %02x", memory[11'h100], memory[11'h102]);
         if (memory[11'h101] !== 8'h00 || memory[11'h103] !== 8'h00)
             $fatal(1, "disabled byte lanes were modified");
+        if (writes != 2)
+            $fatal(1, "expected exactly two SDRAM byte writes, got %0d", writes);
 
         send_ar(32'h3000_0100);
         wait (rvalid);
@@ -142,6 +148,12 @@ module tb_astra_sdram_axi_bridge;
             $fatal(1, "read assembly failed: %08x", rdata);
         @(negedge clk); rready = 1'b1;
         @(posedge clk); #1 rready = 1'b0;
+
+        // Out-of-window writes must be acknowledged only after being safely discarded.
+        send_aw(32'h3080_0000);
+        send_w(32'hdead_beef, 4'b1111);
+        if (writes != 2)
+            $fatal(1, "out-of-range write reached SDRAM");
 
         // Out-of-window reads must return zero and must not touch SDRAM.
         send_ar(32'h3080_0000);
@@ -155,7 +167,7 @@ module tb_astra_sdram_axi_bridge;
         if (refreshes == 0)
             $fatal(1, "periodic refresh was not issued");
 
-        $display("PASS: AXI write channels, byte strobes, 32-bit read assembly, range guard and refresh");
+        $display("PASS: delayed write completion, byte strobes, read assembly, range guards and refresh");
         $finish;
     end
 
