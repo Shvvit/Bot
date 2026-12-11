@@ -77,7 +77,10 @@ int astra_shell_execute(astra_shell_t *shell, const char *line, size_t length)
 
     if (shell_equal(line, command_start, command_end, "help")) {
         if (pos != length) goto usage;
-        shell_text(shell, "help version status memory led <0..63>\n");
+        if (shell->kernel->console.set_leds != 0)
+            shell_text(shell, "help version status memory led <0..63>\n");
+        else
+            shell_text(shell, "help version status memory\n");
         return 0;
     }
     if (shell_equal(line, command_start, command_end, "version")) {
