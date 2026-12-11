@@ -6,13 +6,14 @@ RISCV_FLAGS = -march=rv32im_zicsr_zifencei -mabi=ilp32 -Os -ffreestanding -fno-b
 
 .PHONY: test clean firmware
 
-test: build/test_kernel build/test_memory_trap build/test_shell build/test_uart build/test_fpioa build/test_io
+test: build/test_kernel build/test_memory_trap build/test_shell build/test_uart build/test_fpioa build/test_io build/test_heartbeat
 	./build/test_kernel
 	./build/test_memory_trap
 	./build/test_shell
 	./build/test_uart
 	./build/test_fpioa
 	./build/test_io
+	./build/test_heartbeat
 
 firmware: build/astra.elf build/astra-iram.hex
 
@@ -36,11 +37,11 @@ build/test_io: platform/sparrowrv/io.c platform/sparrowrv/fpioa.c tests/test_io.
 	mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) platform/sparrowrv/io.c platform/sparrowrv/fpioa.c tests/test_io.c -o $@
 
-build/astra.elf: arch/riscv/start.s arch/riscv/trap_entry.S linker/sparrowrv.ld kernel/kernel.c kernel/memory.c kernel/trap.c kernel/shell.c platform/sparrowrv/uart.c platform/sparrowrv/fpioa.c platform/sparrowrv/io.c platform/sparrowrv/boot.c
+build/astra.elf: arch/riscv/start.s arch/riscv/trap_entry.S linker/sparrowrv.ld kernel/kernel.c kernel/memory.c kernel/trap.c kernel/shell.c kernel/heartbeat.c platform/sparrowrv/uart.c platform/sparrowrv/fpioa.c platform/sparrowrv/io.c platform/sparrowrv/boot.c
 	mkdir -p build
 	$(RISCV_CC) $(RISCV_FLAGS) -nostdlib -Wl,-T,linker/sparrowrv.ld -Wl,--gc-sections -Wl,-Map,build/astra.map \
 		arch/riscv/start.s arch/riscv/trap_entry.S \
-		kernel/kernel.c kernel/memory.c kernel/trap.c kernel/shell.c \
+		kernel/kernel.c kernel/memory.c kernel/trap.c kernel/shell.c kernel/heartbeat.c \
 		platform/sparrowrv/uart.c platform/sparrowrv/fpioa.c platform/sparrowrv/io.c platform/sparrowrv/boot.c \
 		-lgcc -o $@
 
@@ -53,3 +54,7 @@ clean:
 build/test_fpioa: platform/sparrowrv/fpioa.c tests/test_fpioa.c include/astra/platform/fpioa.h include/astra/platform/sparrowrv_map.h
 	mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) platform/sparrowrv/fpioa.c tests/test_fpioa.c -o $@
+
+build/test_heartbeat: kernel/heartbeat.c tests/test_heartbeat.c include/astra/heartbeat.h
+	mkdir -p build
+	$(CC) $(CPPFLAGS) $(CFLAGS) kernel/heartbeat.c tests/test_heartbeat.c -o $@
