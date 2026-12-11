@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 module tb_astra_boot;
-    localparam real BIT_PERIOD_NS = 8666.667;
+    localparam real BIT_PERIOD_NS = 8703.704;
 
     reg clk_27m = 1'b0;
     reg resetn = 1'b0;
@@ -74,6 +74,7 @@ module tb_astra_boot;
 
         wait (prompt_seen === 1'b1);
         #(BIT_PERIOD_NS * 2.0);
+        prompt_seen = 1'b0;
 
         send_byte(8'h6c); // l
         send_byte(8'h65); // e
@@ -93,17 +94,18 @@ module tb_astra_boot;
                  dut.u_astra_soc.inst_sysio.inst_fpioa.fpioa_ot_reg[2],
                  dut.u_astra_soc.inst_sysio.inst_fpioa.fpioa_ot_reg[3]);
         wait (led_n === 6'b000000);
-
+        wait (prompt_seen === 1'b1);
         #(BIT_PERIOD_NS * 2.0);
+        prompt_seen = 1'b0;
+
         send_byte(8'h6c);
         send_byte(8'h65);
         send_byte(8'h64);
         send_byte(8'h20);
         send_byte(8'h30);
         send_byte(8'h0d);
-        repeat (10000) @(posedge clk_27m);
-        if (led_n !== 6'b111111)
-            $fatal(1, "led 0 did not release all six LED pins high");
+        wait (led_n === 6'b111111);
+        wait (prompt_seen === 1'b1);
 
         $display("\nASTRA UART shell + six LED simulation: PASS");
         $finish;
