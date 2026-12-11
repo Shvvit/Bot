@@ -78,14 +78,19 @@ int astra_shell_execute(astra_shell_t *shell, const char *line, size_t length)
     if (shell_equal(line, command_start, command_end, "help")) {
         if (pos != length) goto usage;
         if (shell->kernel->console.set_leds != 0)
-            shell_text(shell, "help version status memory led <0..63|auto>\n");
+            shell_text(shell, "help info version status mem memory led <0..63|auto>\n");
         else
-            shell_text(shell, "help version status memory\n");
+            shell_text(shell, "help info version status mem memory\n");
         return 0;
     }
     if (shell_equal(line, command_start, command_end, "version")) {
         if (pos != length) goto usage;
         shell_text(shell, "ASTRA-OS kernel 0.2\n");
+        return 0;
+    }
+    if (shell_equal(line, command_start, command_end, "info")) {
+        if (pos != length) goto usage;
+        shell_text(shell, "ASTRA-OS 0.2 | Tang Nano 20K | SparrowRV RV32 | 27 MHz\\n");
         return 0;
     }
     if (shell_equal(line, command_start, command_end, "status")) {
@@ -97,7 +102,8 @@ int astra_shell_execute(astra_shell_t *shell, const char *line, size_t length)
         shell_text(shell, "\n");
         return 0;
     }
-    if (shell_equal(line, command_start, command_end, "memory")) {
+    if (shell_equal(line, command_start, command_end, "memory") ||
+        shell_equal(line, command_start, command_end, "mem")) {
         if (pos != length) goto usage;
         shell_text(shell, "arena_free=");
         shell_u32(shell, (uint32_t)astra_arena_available(shell->arena));
@@ -120,6 +126,6 @@ int astra_shell_execute(astra_shell_t *shell, const char *line, size_t length)
     shell_text(shell, "unknown command; try help\n");
     return -1;
 usage:
-    shell_text(shell, "usage: help | version | status | memory | led <0..63|auto>\n");
+    shell_text(shell, "usage: help | info | version | status | mem | memory | led <0..63|auto>\n");
     return -1;
 }
