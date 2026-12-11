@@ -53,6 +53,12 @@ static void astra_console_write(const char *data, uint32_t length)
     (void)astra_uart0_write(data, length);
 }
 
+static void astra_console_putc(uint8_t value)
+{
+    char ch = (char)value;
+    astra_console_write(&ch, 1u);
+}
+
 static void astra_console_set_leds(uint32_t mask)
 {
     if (mask == ASTRA_LED_AUTO_SENTINEL) {
@@ -102,16 +108,16 @@ static void astra_shell_task(void *context)
     if (ch == 8u || ch == 127u) {
         if (input_length != 0u) {
             --input_length;
-            astra_uart0_putc(8u);
-            astra_uart0_putc(' ');
-            astra_uart0_putc(8u);
+            astra_console_putc(8u);
+            astra_console_putc(' ');
+            astra_console_putc(8u);
         }
         return;
     }
 
     if (ch >= 32u && ch < 127u && input_length < sizeof(input_line) - 1u) {
         input_line[input_length++] = (char)ch;
-        (void)astra_uart0_putc(ch);
+        (void)astra_console_putc(ch);
     }
 }
 
