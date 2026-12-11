@@ -4,6 +4,8 @@
 #include "astra/memory.h"
 #include <stddef.h>
 #include <stdint.h>
+
+#define ASTRA_LED_AUTO_SENTINEL UINT32_MAX
 typedef struct {
     const astra_kernel_t *kernel;
     const astra_arena_t *arena;
