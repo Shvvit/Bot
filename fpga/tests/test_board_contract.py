@@ -12,6 +12,8 @@ TOP = (ROOT / "fpga/rtl/astra_tang_nano_20k_top.v").read_text(encoding="utf-8")
 MAP = (ROOT / "fpga/include/astra/platform/sparrowrv_map.h").read_text(encoding="utf-8")
 BOOT = (ROOT / "fpga/platform/sparrowrv/boot.c").read_text(encoding="utf-8")
 UART_TEST = (ROOT / "fpga/tests/test_uart.c").read_text(encoding="utf-8")
+PLL = (ROOT / "fpga/rtl/clock/astra_sdram_clock.v").read_text(encoding="utf-8")
+SDRAM = (ROOT / "fpga/rtl/memory/sdram.v").read_text(encoding="utf-8")
 
 
 def require(pattern: str, text: str, message: str) -> None:
@@ -63,6 +65,14 @@ def main() -> int:
         require(rf"\b{port}\b", TOP, f"SDRAM port {port} is missing")
     require(r"astra_sdram_clock\s+u_sdram_clock", TOP,
             "Top-level must use the phase-shifted SDRAM clock")
+    require(r"defparam u_pll\.IDIV_SEL\s*=\s*2", PLL,
+            "PLL input divider must keep the PFD in its validated range")
+    require(r"defparam u_pll\.FBDIV_SEL\s*=\s*2", PLL,
+            "PLL feedback divider must produce the 864 MHz VCO")
+    require(r"defparam u_pll\.ODIV_SEL\s*=\s*32", PLL,
+            "PLL output divider must produce the 27 MHz system clock")
+    require(r"\.FREQ\(27_000_000\)", SDRAM,
+            "SDRAM controller timing must match the 27 MHz PLL output")
 
     print("ASTRA Tang Nano 20K board contract: PASS")
     return 0
