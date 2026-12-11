@@ -4,8 +4,7 @@
 
 /*
  * Address map from the pinned SparrowRV reference SoC RTL.
- * These constants are valid only when ASTRA uses that SoC interconnect
- * unchanged. Re-verify after creating the Tang Nano 20K board wrapper.
+ * Valid only when ASTRA uses that SoC interconnect unchanged.
  */
 #define ASTRA_SPARROWRV_IRAM_BASE       UINT32_C(0x00000000)
 #define ASTRA_SPARROWRV_IRAM_SIZE       UINT32_C(32768)
@@ -21,7 +20,18 @@
 #define ASTRA_SPARROWRV_GPIO_BASE       UINT32_C(0x20000400)
 #define ASTRA_SPARROWRV_FPIOA_BASE      UINT32_C(0x20000f00)
 
-#define ASTRA_SPARROWRV_RESET_PC        UINT32_C(0x00000000)
+#define ASTRA_SPARROWRV_FPIOA_UART0_TX_FUNCTION 7u
+#define ASTRA_SPARROWRV_FPIOA_UART0_RX_FUNCTION 2u
+
+/* ASTRA board wrapper maps these logical FPIOA channels to package pins 69/70. */
+#define ASTRA_TN20K_UART0_TX_FPIOA      0u
+#define ASTRA_TN20K_UART0_RX_FPIOA      1u
+#define ASTRA_TN20K_UART_TX_PACKAGE_PIN 69u
+#define ASTRA_TN20K_UART_RX_PACKAGE_PIN 70u
+
+/* The Sipeed UART reference design uses the board's 27 MHz clock on package pin 4. */
+#define ASTRA_TN20K_CLOCK_HZ            UINT32_C(27000000)
 #define ASTRA_SPARROWRV_REFERENCE_HZ    UINT32_C(25000000)
+#define ASTRA_SPARROWRV_RESET_PC        UINT32_C(0x00000000)
 
 #endif
