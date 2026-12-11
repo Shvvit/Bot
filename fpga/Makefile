@@ -13,7 +13,7 @@ build/test_kernel: kernel/kernel.c tests/test_kernel.c include/astra/kernel.h
 	mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) kernel/kernel.c tests/test_kernel.c -o $@
 
-build/test_memory_trap: kernel/memory.c kernel/trap.c tests/test_memory_trap.c include/astra/memory.h include/astra/trap.h
+build/test_memory_trap: kernel/memory.c kernel/trap.c tests/test_memory_trap.c include/astra/memory.h include/astra/trap.h include/astra/platform/sparrowrv_map.h
 	mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) kernel/memory.c kernel/trap.c tests/test_memory_trap.c -o $@
 
