@@ -11,9 +11,9 @@ Experimental bare-metal operating system for the Sipeed Tang Nano 20K (Gowin GW2
 - Bounded UART driver, FPIOA routing and active-low GPIO LED driver.
 - Pinned SparrowRV softcore submodule and reference platform memory map.
 - Tang Nano 20K board wrapper, pin constraints and 27 MHz timing constraint.
-- Host tests on GCC and Clang with UBSan; SparrowRV RTL and board-wrapper compile; RV32 firmware link in GitHub Actions.
+- Host tests on GCC and Clang with UBSan; SparrowRV RTL and board-wrapper compile; RV32 firmware link and full SoC boot simulation in GitHub Actions.
 
-**CI now builds a complete 32 KiB SparrowRV IRAM image.** The 8 KiB boot area contains a reset jump to the application at `0x2000`; the remaining loadable ELF segments are packed at their physical/load addresses. CI applies a reproducible `$readmemh` patch to the pinned SparrowRV RAM, simulates the initialized reset vector and application entry, generates a Tang Nano 20K Gowin project descriptor and publishes the ELF, linker map, IRAM hex and project files as an Actions artifact. This is still not a bitstream or ready-to-flash image: Gowin synthesis/BSRAM verification, place-and-route, bitstream generation and physical-board testing remain.
+**CI now builds a complete 32 KiB SparrowRV IRAM image.** The 8 KiB boot area contains a reset jump to the application at `0x2000`; the remaining loadable ELF segments are packed at their physical/load addresses. CI applies a reproducible `$readmemh` patch to the pinned SparrowRV RAM, simulates the initialized reset vector, boots the full SoC firmware, sends `led 63` and `led 0` through UART RX, and verifies all six active-low LED outputs. It generates a Tang Nano 20K Gowin project descriptor and publishes the ELF, linker map, IRAM hex and project files as an Actions artifact. This is still not a bitstream or ready-to-flash image: Gowin synthesis/BSRAM verification, place-and-route, bitstream generation and physical-board testing remain.
 
 ## Hardware facts and constraints
 
