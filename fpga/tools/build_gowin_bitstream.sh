@@ -14,12 +14,17 @@ if [[ ! -s ../build/astra-iram.hex ]]; then
     echo "Missing ../build/astra-iram.hex; build the RV32 firmware first." >&2
     exit 1
 fi
+if printf "%s\n" "${RTL_FILES[@]}" | grep -q "W25Q128JVxIM.v"; then
+    echo "Behavioral flash simulation model must not be synthesized." >&2
+    exit 1
+fi
 if [[ ${#RTL_FILES[@]} -eq 0 ]]; then
     echo "No SparrowRV Verilog source files found." >&2
     exit 1
 fi
 
-yosys -p "read_verilog -I$RTL_DIR ${RTL_FILES[*]} ../rtl/astra_tang_nano_20k_top.v; synth_gowin -top astra_tang_nano_20k_top -family gw2a -json ../build/astra.json"
+printf "Synthesizing %d SparrowRV RTL files (behavioral flash model excluded).\\n" "${#RTL_FILES[@]}"
+yosys -p "read_verilog -I$RTL_DIR ${RTL_FILES[*]} ../rtl/astra_tang_nano_20k_top.v; hierarchy -check -top astra_tang_nano_20k_top; synth_gowin -top astra_tang_nano_20k_top -family gw2a -json ../build/astra.json"
 
 nextpnr-himbaechel \
     --json ../build/astra.json \
