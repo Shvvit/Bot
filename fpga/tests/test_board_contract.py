@@ -55,6 +55,14 @@ def main() -> int:
             "Top-level FPIOA must expose only the eight board-routed pins")
     require(r"\.fpioa\s+\(fpioa\)", TOP,
             "Eight-bit board FPIOA must connect directly to SparrowRV")
+    for port in (
+        "O_sdram_clk", "O_sdram_cke", "O_sdram_cs_n", "O_sdram_cas_n",
+        "O_sdram_ras_n", "O_sdram_wen_n", "IO_sdram_dq", "O_sdram_addr",
+        "O_sdram_ba", "O_sdram_dqm",
+    ):
+        require(rf"\b{port}\b", TOP, f"SDRAM port {port} is missing")
+    require(r"astra_sdram_clock\s+u_sdram_clock", TOP,
+            "Top-level must use the phase-shifted SDRAM clock")
 
     print("ASTRA Tang Nano 20K board contract: PASS")
     return 0

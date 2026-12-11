@@ -59,6 +59,10 @@ jobs:
         run: python3 fpga/tests/test_prepare_sparrowrv_iram.py
       - name: Prepare SparrowRV IRAM initialization
         run: python3 fpga/tools/prepare_sparrowrv_iram.py --submodule-root fpga/rtl/vendor/SparrowRV
+      - name: Prepare SparrowRV SDRAM slave 3
+        run: python3 fpga/tools/prepare_sparrowrv_sdram.py --submodule-root fpga/rtl/vendor/SparrowRV
+      - name: Test SparrowRV SDRAM integration patch
+        run: python3 fpga/tests/test_prepare_sparrowrv_sdram.py
       - name: Link freestanding ASTRA firmware and build IRAM image
         run: |
           make -C fpga clean firmware RISCV_CC=riscv64-unknown-elf-gcc
@@ -76,13 +80,13 @@ jobs:
           RTL_DIR="fpga/rtl/vendor/SparrowRV/rtl"
           test -f "$RTL_DIR/soc/sparrow_soc.v"
           mapfile -t RTL_FILES < <(find "$RTL_DIR" -type f -name '*.v' ! -path '*/tb/*' | sort)
-          iverilog -g2012 -I "$RTL_DIR" -s astra_tang_nano_20k_top -o /tmp/astra-tang-nano-20k.vvp "${RTL_FILES[@]}" fpga/rtl/astra_tang_nano_20k_top.v
+          iverilog -g2012 -DASTRA_SIM -I "$RTL_DIR" -s astra_tang_nano_20k_top -o /tmp/astra-tang-nano-20k.vvp "${RTL_FILES[@]}" fpga/rtl/clock/astra_sdram_clock.v fpga/rtl/memory/sdram.v fpga/rtl/memory/astra_sdram_axi_bridge.v fpga/rtl/astra_tang_nano_20k_top.v
       - name: Simulate ASTRA boot, UART shell and LED commands
         shell: bash
         run: |
           RTL_DIR="fpga/rtl/vendor/SparrowRV/rtl"
           mapfile -t RTL_FILES < <(find "$RTL_DIR" -type f -name '*.v' ! -path '*/tb/*' | sort)
-          iverilog -g2012 -I "$RTL_DIR" -s tb_astra_boot -o /tmp/astra-boot.vvp "${RTL_FILES[@]}" fpga/rtl/astra_tang_nano_20k_top.v fpga/tests/tb_astra_boot.v
+          iverilog -g2012 -DASTRA_SIM -I "$RTL_DIR" -s tb_astra_boot -o /tmp/astra-boot.vvp "${RTL_FILES[@]}" fpga/rtl/clock/astra_sdram_clock.v fpga/rtl/memory/sdram.v fpga/rtl/memory/astra_sdram_axi_bridge.v fpga/rtl/astra_tang_nano_20k_top.v fpga/tests/tb_astra_boot.v
           (cd fpga/gowin && vvp /tmp/astra-boot.vvp)
       - name: Simulate Tang Nano 20K SDRAM initialization and refresh
         run: |

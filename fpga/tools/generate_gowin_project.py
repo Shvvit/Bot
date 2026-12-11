@@ -56,6 +56,11 @@ def main() -> int:
 
     files: list[tuple[Path, str]] = [(top_file, "file.verilog")]
     files.extend((path, "file.verilog") for path in rtl_files)
+    files.extend(
+        (path, "file.verilog")
+        for path in sorted((fpga / "rtl/clock").glob("*.v"))
+        + sorted((fpga / "rtl/memory").glob("*.v"))
+    )
     files.extend(((cst_file, "file.cst"), (sdc_file, "file.sdc")))
 
     lines = [

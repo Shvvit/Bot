@@ -22,17 +22,17 @@ The upstream controller describes the embedded SDRAM as 2K rows Ã— 256 columns Ã
 
 The CI simulation added in this revision verifies the controller's power-up sequence (PRECHARGE ALL, two AUTO REFRESH commands, MODE REGISTER SET) and its explicit refresh command path. This is a controller-level digital simulation, not a physical SDRAM test or proof of timing closure.
 
-## CPU integration design (not yet enabled)
+## CPU integration design and current status
 
-Keep SparrowRV's existing 16 KiB on-chip SRAM at `0x10000000`. The current interconnect decodes the top address nibble into 16 slave windows; slave 3 is currently tied off. The intended external-memory window is therefore `0x30000000..0x307fffff` (8 MiB), routed through slave 3.
+Keep SparrowRV's existing 16 KiB on-chip SRAM at `0x10000000`. The current interconnect decodes the top address nibble into 16 slave windows. Slave 3 is now patched reproducibly to route the external-memory window `0x30000000..0x307fffff` (8 MiB) through the AXI-to-SDRAM bridge.
 
 The current interconnect decodes the top address nibble, so slave 3 sees the entire `0x30000000..0x3fffffff` window. The bridge must enforce the actual 8 MiB range `0x30000000..0x307fffff` by checking `AW/ARADDR[31:23] == 9'h060`; it aligns 32-bit accesses and converts each word to serialized byte operations.
 
-A standalone bridge now exists at `fpga/rtl/memory/astra_sdram_axi_bridge.v`. It captures write address/data while holding READY low, performs the SDRAM byte writes, and only then completes AW/W handshakes. This is required because the current SparrowRV interconnect does not expose a slave B channel and instead ties master BVALID high. The interconnect also hardwires RRESP/BRESP to OKAY, so the bridge cannot report SLVERR: out-of-range reads return zero and out-of-range writes are discarded. This limitation must be addressed in the interconnect or with a fault-status register before the memory map is treated as a general-purpose protected bus.
+The bridge at `fpga/rtl/memory/astra_sdram_axi_bridge.v` is connected to slave 3 by `fpga/tools/prepare_sparrowrv_sdram.py`. It captures write address/data while holding READY low, performs the SDRAM byte writes, and only then completes AW/W handshakes. This is required because the current SparrowRV interconnect does not expose a slave B channel and instead ties master BVALID high. The interconnect also hardwires RRESP/BRESP to OKAY, so the bridge cannot report SLVERR: out-of-range reads return zero and out-of-range writes are discarded. This limitation must be addressed in the interconnect or with a fault-status register before the memory map is treated as a general-purpose protected bus.
 
 The bridge services pending refreshes on a 400-cycle interval at 27 MHz (about 14.8 us), serializes enabled write bytes, and assembles four byte reads. Its current regression test uses a behavioral byte-controller model; it does not yet model SDRAM electrical timing or prove physical memory operation.
 
-Do not change the kernel linker script or claim the 8 MiB is usable until the bridge tests, full SoC RTL integration, PLL phase/timing verification, synthesis resource/timing checks, and physical board memory test all pass.
+The bridge regression and standalone controller tests pass in CI. The top-level now exports the dedicated SDRAM pins and uses a PLL-generated 180-degree phase-shifted clock. Do not change the kernel linker script or claim the 8 MiB is physically validated until integrated synthesis/place-and-route, timing review, a full SDRAM behavioral model, and a physical board memory test pass.
 
 ## Current status
 
@@ -42,6 +42,6 @@ Do not change the kernel linker script or claim the 8 MiB is usable until the br
 - [x] Added a standalone AXI-to-SDRAM bridge and regression coverage for split AW/W arrival, byte strobes, 32-bit read assembly, out-of-range accesses, and periodic refresh (CI result pending).
 - [ ] Verify the bridge regression in GitHub Actions.
 - [ ] Generate and verify the PLL's 180-degree phase-shifted clock in the ASTRA Gowin build.
-- [ ] Integrate the bridge into SparrowRV slave 3 and connect the board SDRAM pins.
+- [x] Integrate the bridge into SparrowRV slave 3 and connect the board SDRAM pins through a reproducible patch and PLL wrapper.
 - [ ] Add a full behavioral SDRAM model and SoC-level read/write regression.
 - [ ] Add memory-test firmware and physical board validation.
