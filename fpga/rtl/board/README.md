@@ -37,4 +37,4 @@ SYS_CLK4 is 27 MHz. The SDC constraint is 37.037 ns, and the UART driver uses 27
 - External interrupts are tied inactive.
 - NorFlash control outputs are left unused.
 - The board wrapper compiles in Icarus Verilog, but no Gowin bitstream or physical board boot has been verified.
-- SparrowRV IRAM still needs a generated boot/ISP initialization image before this application ELF can be executed.
+- CI generates a 32 KiB IRAM readmemh image with a reset-vector jump at address 0 and the ASTRA application at 0x2000. This direct-start image bypasses the upstream boot/ISP ROM; Gowin BSRAM initialization still needs synthesis verification.
