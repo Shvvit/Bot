@@ -51,8 +51,12 @@ def main() -> int:
             "UART divider test must expect 27 MHz / 115200")
     require(r"input\s+wire\s+clk_27m", TOP, "Top-level clock port changed")
     require(r"input\s+wire\s+resetn", TOP, "Top-level reset port changed")
-    require(r"inout\s+wire\s+\[31:0\]\s+fpioa", TOP,
-            "Top-level FPIOA bus changed")
+    require(r"inout\s+wire\s+\[7:0\]\s+fpioa", TOP,
+            "Top-level FPIOA must expose only the eight board-routed pins")
+    require(r"tran fpioa_pin_bridge", TOP,
+            "Board FPIOA pins must be bridged to SparrowRV")
+    require(r"soc_fpioa\[pin\] = 1'bz", TOP,
+            "Unused SparrowRV FPIOA pins must remain unconnected")
 
     print("ASTRA Tang Nano 20K board contract: PASS")
     return 0
