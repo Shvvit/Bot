@@ -39,7 +39,9 @@ python3 fpga/tools/prepare_sparrowrv_iram.py --submodule-root fpga/rtl/vendor/Sp
 The idempotent patch:
 - adds `$readmemh(INIT_FILE, BRAM)` to the behavioral dual-port RAM initialization;
 - marks the inferred memory as block RAM;
-- points the IRAM instance at `../build/astra-iram.hex`, relative to the generated Gowin project directory (`fpga/gowin`).
+- points the IRAM instance at `../build/astra-iram.hex`, relative to the generated Gowin project directory (`fpga/gowin`);
+- aligns SparrowRV's configured clock from 25 MHz to the board's 27 MHz input;
+- makes the `MCCTR` timer-control CSR writable without the optional SM3 accelerator, allowing firmware to enable SparrowRV's custom `mtime` counter.
 
 Gowin's HDL coding guide documents `$readmemh` initialization for block RAM. The image is a plain hexadecimal word file, not an Intel/Quartus MIF. Keep the generated image available at `fpga/build/astra-iram.hex` when opening/synthesizing the Gowin project. The project is generated under `fpga/gowin`, so the relative path is `../build/astra-iram.hex`.
 
@@ -47,4 +49,4 @@ Reference: [Gowin HDL Coding User Guide — RAM initialization](https://cdn.gowi
 
 ## What this does not prove
 
-CI unit-tests the ELF-to-IRAM packer, applies the RTL patch to the pinned submodule, simulates the initialized dual-port IRAM, then boots the full SoC in RTL simulation. The UART shell prompt is received, `led 63` and `led 0` are sent over UART RX, and all six active-low LED outputs are checked before the board wrapper and firmware artifacts are published. It does not run Gowin synthesis, confirm BSRAM inference/resource fit, create a bitstream, program the FPGA or prove physical boot. Those remain separate hardware acceptance steps.
+CI unit-tests the ELF-to-IRAM packer and all source patches, applies them to the pinned submodule, simulates the initialized dual-port IRAM, verifies that `mtime` advances after `mcctr[2]` is enabled, then boots the full SoC in RTL simulation. The UART shell prompt is received, `led 63` and `led 0` are sent over UART RX, and all six active-low LED outputs are checked before the board wrapper and firmware artifacts are published. It does not run Gowin synthesis, confirm BSRAM inference/resource fit, create a bitstream, program the FPGA or prove physical boot. Those remain separate hardware acceptance steps.
