@@ -63,6 +63,8 @@ void astra_task_set_state(astra_kernel_t *kernel, uint32_t task_id,
                           astra_task_state_t state)
 {
     if (kernel == 0 || task_id >= ASTRA_MAX_TASKS) return;
+    if (state != ASTRA_TASK_UNUSED && state != ASTRA_TASK_READY &&
+        state != ASTRA_TASK_BLOCKED) return;
     if (kernel->tasks[task_id].state == ASTRA_TASK_UNUSED) return;
     if (state == ASTRA_TASK_UNUSED) {
         kernel->tasks[task_id].step = 0;
