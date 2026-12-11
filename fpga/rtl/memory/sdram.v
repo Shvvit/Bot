@@ -4,7 +4,7 @@
  * Upstream author: nand2mario
  * Upstream file retained with its original implementation and comments.
  * Licensed under Apache-2.0; see LICENSE-APACHE-2.0 in this directory.
- * ASTRA has not yet connected this controller to the SparrowRV AXI bus.
+ * ASTRA connects this controller through the AXI4-Lite bridge to SparrowRV slave 3.
  */
 // Simple SDRAM controller for Tang 20k
 // nand2mario

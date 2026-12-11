@@ -26,8 +26,8 @@ module astra_sdram_clock (
         .FDLY({gw_gnd,gw_gnd,gw_gnd,gw_gnd})
     );
     defparam u_pll.FCLKIN = "27";
-    defparam u_pll.IDIV_SEL = 0;
-    defparam u_pll.FBDIV_SEL = 0;
+    defparam u_pll.IDIV_SEL = 2;
+    defparam u_pll.FBDIV_SEL = 2;
     defparam u_pll.ODIV_SEL = 32;
     defparam u_pll.DYN_IDIV_SEL = "false";
     defparam u_pll.DYN_FBDIV_SEL = "false";

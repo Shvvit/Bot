@@ -32,7 +32,7 @@ The bridge at `fpga/rtl/memory/astra_sdram_axi_bridge.v` is connected to slave 3
 
 The bridge services pending refreshes on a 400-cycle interval at 27 MHz (about 14.8 us), serializes enabled write bytes, and assembles four byte reads. Its current regression test uses a behavioral byte-controller model; it does not yet model SDRAM electrical timing or prove physical memory operation.
 
-The bridge regression and standalone controller tests pass in CI. The top-level now exports the dedicated SDRAM pins and uses a PLL-generated 180-degree phase-shifted clock. Do not change the kernel linker script or claim the 8 MiB is physically validated until integrated synthesis/place-and-route, timing review, a full SDRAM behavioral model, and a physical board memory test pass.
+The bridge regression and standalone controller tests pass in CI. The top-level exports the dedicated SDRAM pins and uses a PLL-generated 180-degree phase-shifted clock. The PLL is configured for IDIV=2, FBDIV=2, ODIV=32: 9 MHz PFD, 864 MHz VCO, and 27 MHz system/SDRAM clock. Do not change the kernel linker script or claim the 8 MiB is physically validated until integrated synthesis/place-and-route, timing review, a full SDRAM behavioral model, and a physical board memory test pass.
 
 ## Current status
 
