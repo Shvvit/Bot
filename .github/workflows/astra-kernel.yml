@@ -48,6 +48,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y iverilog gcc-riscv64-unknown-elf
+      - name: Prepare SparrowRV IRAM initialization
+        run: python3 fpga/tools/prepare_sparrowrv_iram.py --submodule-root fpga/rtl/vendor/SparrowRV
       - name: Compile SparrowRV SoC RTL
         shell: bash
         run: |
@@ -69,5 +71,6 @@ jobs:
           path: |
             fpga/build/astra.elf
             fpga/build/astra.map
+          fpga/build/astra-iram.hex
           if-no-files-found: error
           retention-days: 14
