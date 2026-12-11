@@ -15,7 +15,7 @@ static astra_arena_t arena;
 static astra_shell_t shell;
 static char input_line[64];
 
-#define UART_TEXT(s) astra_uart0_write((s), (uint32_t)(sizeof(s) - 1u))
+#define UART_TEXT(s) do { if (astra_uart0_write((s), (uint32_t)(sizeof(s) - 1u)) != 0) astra_halt(); } while (0)
 
 static void astra_halt(void)
 {
@@ -24,6 +24,11 @@ static void astra_halt(void)
         __asm__ volatile ("wfi");
 #endif
     }
+}
+
+static void astra_console_write(const char *data, uint32_t length)
+{
+    if (astra_uart0_write(data, length) != 0) astra_halt();
 }
 
 astra_trap_action_t astra_rv32_trap_handler(astra_rv32_trap_frame_t *frame)
@@ -43,7 +48,7 @@ void astra_boot_main(void)
     if (astra_uart0_init(ASTRA_SPARROWRV_REFERENCE_HZ, 115200u) != 0)
         astra_halt();
 
-    console.write = astra_uart0_write;
+    console.write = astra_console_write;
     console.set_leds = 0;
     astra_kernel_init(&kernel, &console);
 
@@ -83,7 +88,7 @@ void astra_boot_main(void)
         } else if (ch >= 32u && ch <= 126u &&
                    input_length < sizeof(input_line) - 1u) {
             input_line[input_length++] = (char)ch;
-            astra_uart0_write((const char *)&input_line[input_length - 1u], 1u);
+            if (astra_uart0_write((const char *)&input_line[input_length - 1u], 1u) != 0) astra_halt();
         }
     }
 }
