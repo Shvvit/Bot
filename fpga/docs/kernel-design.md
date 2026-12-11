@@ -1,27 +1,36 @@
-# ASTRA kernel design — milestone 0.2
+# ASTRA kernel design — current status
 
-## Current implementation
+## Implemented and host-tested
 
-- Portable C kernel core with a fixed eight-slot cooperative scheduler.
-- Caller-owned aligned arena allocator; no heap, malloc or free dependency.
-- RV32 machine-mode trap snapshot and portable dispatch boundary.
-- Host-side unit tests with strict compiler warnings.
+- Portable C kernel core with a fixed eight-slot cooperative round-robin scheduler.
+- Caller-owned aligned arena allocator; no malloc/free dependency.
+- RV32 machine-mode trap frame, interrupt/exception cause decoding and portable dispatch API.
+- SparrowRV trap-entry assembly that saves all integer registers and mepc/mcause/mtval.
+- Minimal command shell: help, version, status, memory and led.
+- Host tests with strict GCC/Clang warnings and undefined-behavior sanitizer.
+- SparrowRV RTL compile smoke test and RV32 assembly cross-assembly in GitHub Actions.
 
-## Important architecture boundary
+## Architecture boundaries
 
-The trap frame and dispatcher are architecture-facing interfaces only. They are NOT an installed RISC-V trap vector: entry assembly, register save/restore, mtvec setup, interrupt enable policy and mret must be implemented for the exact selected softcore and ABI.
+The kernel C core and shell are host-testable. The trap entry is assembled for RV32IM + Zicsr + Zifencei and matches the C frame offsets. This does not yet prove that the complete SparrowRV system boots or that the trap handler is installed in mtvec on hardware.
 
-The arena is a small deterministic region allocator, not a general-purpose reclaiming heap. It is suitable for early boot allocations and fixed-lifetime objects. Reset is only safe when all allocations from that arena are no longer in use.
+The platform must provide astra_rv32_trap_handler(frame). It must return ASTRA_TRAP_RESUME only after safely handling the trap and updating frame->mepc where required. Returning ASTRA_TRAP_FATAL enters a permanent fatal loop.
 
-## Hardware integration gate
+The scheduler is cooperative. Preemptive context switching is deferred until a verified timer interrupt, per-task stacks and context-switch policy are implemented.
 
-Before enabling FPGA MMIO, verify the chosen softcore, clock/reset, RAM controller, memory map, UART pins and interrupt/timer source against the official board files. Never infer register addresses from another board or CPU.
+## Memory
+
+The arena is a deterministic bump allocator, not a general-purpose reclaiming heap. It is suitable for early boot allocations and fixed-lifetime objects. Reset is safe only when all allocations from that arena are no longer in use.
+
+## SparrowRV target
+
+SparrowRV is pinned as a Git submodule. The reference memory map is documented in sparrowrv-platform.md and exposed in include/astra/platform/sparrowrv_map.h. These addresses are valid only while using the pinned reference SoC unchanged.
 
 ## Next milestones
 
-1. Select and integrate a small RV32 softcore.
-2. Add target-specific startup, linker script and trap entry/return assembly.
-3. Connect a verified timer interrupt and introduce preemptive scheduling only after context switching is tested.
-4. Add UART console and command shell.
-5. Add SD block I/O and a filesystem.
-6. Add a framed, checksummed bot-link protocol.
+1. Build an ASTRA startup path and linker script for the verified SparrowRV reset/IRAM/SRAM layout.
+2. Install mtvec and implement a conservative exception handler.
+3. Bring up UART0 and print an ASTRA boot banner.
+4. Run a RAM test and a cooperative scheduler heartbeat.
+5. Connect verified GPIO/LED control.
+6. Only then add timer preemption, microSD storage and bot-link protocol.
