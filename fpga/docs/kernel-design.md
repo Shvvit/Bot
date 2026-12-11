@@ -1,34 +1,27 @@
-# ASTRA kernel design — milestone 0
+# ASTRA kernel design — milestone 0.2
 
-## Scope
+## Current implementation
 
-The first kernel milestone is deliberately portable and host-testable. It does not claim to boot on the FPGA yet. Hardware-specific addresses and register layouts must come from the Tang Nano 20K schematic and the selected softcore's integration.
+- Portable C kernel core with a fixed eight-slot cooperative scheduler.
+- Caller-owned aligned arena allocator; no heap, malloc or free dependency.
+- RV32 machine-mode trap snapshot and portable dispatch boundary.
+- Host-side unit tests with strict compiler warnings.
 
-## Execution model
+## Important architecture boundary
 
-- RV32I softcore planned; CPU implementation/integration is a separate hardware milestone.
-- Freestanding C kernel core with no heap and no libc dependency.
-- Cooperative state-machine tasks: each task runs one bounded step and returns.
-- Fixed maximum of eight task slots; no dynamic allocation.
-- Platform operations are injected through `astra_console_ops_t`.
-- Timer tick is driven by a future verified machine-timer interrupt or polling source.
+The trap frame and dispatcher are architecture-facing interfaces only. They are NOT an installed RISC-V trap vector: entry assembly, register save/restore, mtvec setup, interrupt enable policy and mret must be implemented for the exact selected softcore and ABI.
 
-## Why cooperative first?
+The arena is a small deterministic region allocator, not a general-purpose reclaiming heap. It is suitable for early boot allocations and fixed-lifetime objects. Reset is only safe when all allocations from that arena are no longer in use.
 
-A preemptive scheduler requires a verified timer interrupt, trap entry, context-save assembly, per-task stacks and ABI-specific startup. Those are not yet present. The cooperative scheduler gives us deterministic, testable task dispatch without pretending those hardware pieces already exist.
+## Hardware integration gate
 
-## Planned next milestones
+Before enabling FPGA MMIO, verify the chosen softcore, clock/reset, RAM controller, memory map, UART pins and interrupt/timer source against the official board files. Never infer register addresses from another board or CPU.
 
-1. Add RV32I startup/trap code and linker script after selecting the softcore.
-2. Integrate a verified clock/reset, RAM and UART map for Tang Nano 20K.
-3. Add interrupt controller and preemptive context switching.
-4. Add command shell, SD block driver and filesystem.
-5. Add a framed UART protocol for the external ASTRA bot controller.
+## Next milestones
 
-## Safety and correctness invariants
-
-- No unverified MMIO addresses.
-- No dynamic allocation in the initial kernel.
-- Every task step must return; long work must be split across calls.
-- Task IDs are bounded and checked.
-- Host tests run on every relevant push and pull request.
+1. Select and integrate a small RV32 softcore.
+2. Add target-specific startup, linker script and trap entry/return assembly.
+3. Connect a verified timer interrupt and introduce preemptive scheduling only after context switching is tested.
+4. Add UART console and command shell.
+5. Add SD block I/O and a filesystem.
+6. Add a framed, checksummed bot-link protocol.
