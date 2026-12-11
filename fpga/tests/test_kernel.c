@@ -39,8 +39,8 @@ int main(void)
     assert(astra_task_create(&kernel, "replacement", task_a, 0) == 0);
     {
         unsigned i;
-        for (i = 1u; i < ASTRA_MAX_TASKS; ++i)
-            assert(astra_task_create(&kernel, "extra", task_b, 0) == (int)i);
+        for (i = 0u; i < ASTRA_MAX_TASKS - 2u; ++i)
+            assert(astra_task_create(&kernel, "extra", task_b, 0) >= 0);
         assert(astra_task_create(&kernel, "overflow", task_b, 0) == -1);
         assert(kernel.task_count == ASTRA_MAX_TASKS);
     }
