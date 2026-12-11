@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Apply the small, reproducible SparrowRV IRAM-init patch for Gowin builds."""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+DPRAM_ARRAY = "reg [RAM_WIDTH-1:0] BRAM [0:RAM_DEPTH-1];"
+IRAM_OLD = '.INIT_FILE("../../bsp/obj/SparrowRV.mif")'
+IRAM_NEW = '.INIT_FILE("fpga/build/astra-iram.hex")'
+
+
+def patch_dpram(path: Path) -> None:
+    text = path.read_text(encoding="utf-8")
+    if "$readmemh(INIT_FILE, BRAM)" not in text:
+        needle = '"RTL_MODEL": begin'
+        if text.count(needle) != 1:
+            raise RuntimeError(f"could not find one RTL_MODEL branch in {path}")
+        text = text.replace(
+            needle,
+            needle
+            + """
+            initial begin
+                if (INIT_FILE != "NONE") begin
+                    $readmemh(INIT_FILE, BRAM);
+                end
+            end
+""",
+            1,
+        )
+    if "syn_ramstyle = \"block_ram\"" not in text:
+        if text.count(DPRAM_ARRAY) != 1:
+            raise RuntimeError(f"could not find BRAM array declaration in {path}")
+        text = text.replace(
+            DPRAM_ARRAY,
+            "reg [RAM_WIDTH-1:0] BRAM [0:RAM_DEPTH-1] "
+            "/* synthesis syn_ramstyle = \"block_ram\" */;",
+            1,
+        )
+    path.write_text(text, encoding="utf-8")
+
+
+def patch_iram(path: Path) -> None:
+    text = path.read_text(encoding="utf-8")
+    if IRAM_OLD in text:
+        text = text.replace(IRAM_OLD, IRAM_NEW, 1)
+    elif IRAM_NEW not in text:
+        raise RuntimeError(f"could not find expected SparrowRV IRAM INIT_FILE parameter in {path}")
+    path.write_text(text, encoding="utf-8")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--submodule-root",
+        type=Path,
+        default=Path("fpga/rtl/vendor/SparrowRV"),
+        help="checked-out SparrowRV submodule directory",
+    )
+    args = parser.parse_args()
+
+    dpram = args.submodule_root / "rtl/core/dpram.v"
+    iram = args.submodule_root / "rtl/core/iram.v"
+    if not dpram.is_file() or not iram.is_file():
+        raise SystemExit(f"SparrowRV RTL not found under {args.submodule_root}")
+
+    patch_dpram(dpram)
+    patch_iram(iram)
+    print("Prepared SparrowRV IRAM for fpga/build/astra-iram.hex")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
