@@ -39,9 +39,9 @@ python3 fpga/tools/prepare_sparrowrv_iram.py --submodule-root fpga/rtl/vendor/Sp
 The idempotent patch:
 - adds `$readmemh(INIT_FILE, BRAM)` to the behavioral dual-port RAM initialization;
 - marks the inferred memory as block RAM;
-- points the IRAM instance at `fpga/build/astra-iram.hex`.
+- points the IRAM instance at `../build/astra-iram.hex`, relative to the generated Gowin project directory (`fpga/gowin`).
 
-Gowin's HDL coding guide documents `$readmemh` initialization for block RAM. The image is a plain hexadecimal word file, not an Intel/Quartus MIF. Keep the generated image available at the same path when opening/synthesizing the Gowin project; readmemh paths are resolved by the tool's working directory.
+Gowin's HDL coding guide documents `$readmemh` initialization for block RAM. The image is a plain hexadecimal word file, not an Intel/Quartus MIF. Keep the generated image available at `fpga/build/astra-iram.hex` when opening/synthesizing the Gowin project. The project is generated under `fpga/gowin`, so the relative path is `../build/astra-iram.hex`.
 
 Reference: [Gowin HDL Coding User Guide — RAM initialization](https://cdn.gowinsemi.com.cn/SUG949-1.6_Gowin_HDL%E7%BC%96%E7%A0%81%E9%A3%8E%E6%A0%BC%E7%94%A8%E6%88%B7%E6%8C%87%E5%8D%97.pdf).
 
