@@ -32,6 +32,8 @@ jobs:
         run: make -C fpga clean test CC=${{ matrix.compiler }}
       - name: Test ELF-to-IRAM image packer
         run: python3 fpga/tests/test_elf_to_iram_hex.py
+      - name: Check Tang Nano 20K board contract
+        run: python3 fpga/tests/test_board_contract.py
       - name: Rebuild with runtime undefined-behavior checks
         env:
           CC: ${{ matrix.compiler }}
