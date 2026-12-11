@@ -64,7 +64,9 @@ jobs:
         run: |
           make -C fpga clean firmware RISCV_CC=riscv64-unknown-elf-gcc
           riscv64-unknown-elf-size fpga/build/astra.elf
-      - name: Upload ASTRA firmware ELF and map
+      - name: Generate Tang Nano 20K Gowin project
+        run: python3 fpga/tools/generate_gowin_project.py
+      - name: Upload ASTRA firmware and Gowin project
         uses: actions/upload-artifact@v4
         with:
           name: astra-rv32-firmware
@@ -72,5 +74,7 @@ jobs:
             fpga/build/astra.elf
             fpga/build/astra.map
             fpga/build/astra-iram.hex
+            fpga/gowin/astra_tang_nano_20k.gprj
+            fpga/gowin/impl/project_process_config.json
           if-no-files-found: error
           retention-days: 14
