@@ -96,8 +96,7 @@ module tb_astra_sdram_axi_bridge;
         input [31:0] address;
         begin
             @(negedge clk); awaddr = address; awvalid = 1'b1;
-            while (!awready) @(negedge clk);
-            @(posedge clk); #1 awvalid = 1'b0;
+            repeat (2) @(posedge clk);
         end
     endtask
 
@@ -106,8 +105,8 @@ module tb_astra_sdram_axi_bridge;
         input [3:0] strobe;
         begin
             @(negedge clk); wdata = data; wstrb = strobe; wvalid = 1'b1;
-            while (!wready) @(negedge clk);
-            @(posedge clk); #1 wvalid = 1'b0;
+            while (!(awready && wready)) @(negedge clk);
+            @(posedge clk); #1 awvalid = 1'b0; wvalid = 1'b0;
         end
     endtask
 
