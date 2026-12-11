@@ -14,7 +14,7 @@ test: build/test_kernel build/test_memory_trap build/test_shell build/test_uart 
 	./build/test_fpioa
 	./build/test_io
 
-firmware: build/astra.elf
+firmware: build/astra.elf build/astra-iram.hex
 
 build/test_kernel: kernel/kernel.c tests/test_kernel.c include/astra/kernel.h
 	mkdir -p build
@@ -43,6 +43,9 @@ build/astra.elf: arch/riscv/start.s arch/riscv/trap_entry.S linker/sparrowrv.ld 
 		kernel/kernel.c kernel/memory.c kernel/trap.c kernel/shell.c \
 		platform/sparrowrv/uart.c platform/sparrowrv/fpioa.c platform/sparrowrv/io.c platform/sparrowrv/boot.c \
 		-lgcc -o $@
+
+build/astra-iram.hex: build/astra.elf tools/elf_to_iram_hex.py
+	python3 tools/elf_to_iram_hex.py build/astra.elf --output $@
 
 clean:
 	rm -rf build
