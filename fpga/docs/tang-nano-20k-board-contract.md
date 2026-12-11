@@ -2,17 +2,17 @@
 
 ## Verified board signals
 
-The first ASTRA wrapper follows Sipeed's official `TangNano-20K-example/uart/src/top.cst` reference:
+The ASTRA wrapper and constraints use the Tang Nano 20K schematic and Sipeed's official board examples:
 
 | Signal | Gowin package pin | Meaning |
 |---|---:|---|
 | `clk_27m` | 4 | 27 MHz board clock |
-| `reset_button` | 88 | User key; the Sipeed UART example treats asserted reset as logic high |
+| `resetn` | 88 | KEY1 active-low reset; pulled high when released, low while pressed |
 | `fpioa[0]` | 69 | UART TX to the onboard BL616 UART RX |
 | `fpioa[1]` | 70 | UART RX from the onboard BL616 UART TX |
 | `fpioa[2]` through `fpioa[7]` | 15 through 20 | Six active-low onboard user LEDs |
 
-The official board schematic labels the same connections `PIN69_SYS_TX` and `PIN70_SYS_RX`. The board wiki identifies the BL616 as the onboard FPGA JTAG and USB-to-UART debugger.
+The official board schematic labels the UART connections `PIN69_SYS_TX` and `PIN70_SYS_RX`. The top-level passes active-low `resetn` directly to SparrowRV's `hard_rst_n`. The board wiki identifies the BL616 as the onboard FPGA JTAG and USB-to-UART debugger. The SDC file defines the 27 MHz input clock.
 
 ## FPIOA route required before UART use
 
@@ -33,7 +33,7 @@ The wrapper does not change the pinned upstream submodule or its default configu
 
 ## Remaining blockers before a real boot
 
-- SparrowRV IRAM references the generated `bsp/obj/SparrowRV.mif` image. ASTRA needs a reproducible firmware-to-MIF conversion/build flow.
+- CI now generates a complete 32 KiB IRAM hex image with a reset jump and applies a reproducible `$readmemh` patch to SparrowRV. Gowin synthesis must still confirm BSRAM inference, initialization-file resolution and resource fit.
 - The reset/JTAG tie-offs and board constraints still need synthesis review.
 - The Gowin project/device configuration and bitstream must be built and checked.
 - The UART route must be verified on the actual board with a serial terminal.
