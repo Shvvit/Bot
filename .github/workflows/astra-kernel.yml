@@ -38,16 +38,16 @@ jobs:
           make -C fpga test CFLAGS="-std=c11 -Wall -Wextra -Werror -pedantic -O1 -g -fsanitize=undefined -fno-sanitize-recover=all"
 
   rtl-smoke:
-    name: SparrowRV RTL compile
+    name: SparrowRV RTL and RV32 assembly
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
-      - name: Install Icarus Verilog
+      - name: Install RTL and RV32 toolchains
         run: |
           sudo apt-get update
-          sudo apt-get install -y iverilog
+          sudo apt-get install -y iverilog gcc-riscv64-unknown-elf
       - name: Compile SparrowRV SoC RTL
         shell: bash
         run: |
@@ -55,3 +55,6 @@ jobs:
           test -f "$RTL_DIR/soc/sparrow_soc.v"
           mapfile -t RTL_FILES < <(find "$RTL_DIR" -type f -name '*.v' ! -path '*/tb/*' | sort)
           iverilog -g2012 -I "$RTL_DIR" -s sparrow_soc -o /tmp/sparrowrv.vvp "${RTL_FILES[@]}"
+      - name: Assemble SparrowRV machine-mode trap entry
+        run: |
+          riscv64-unknown-elf-gcc -march=rv32im_zicsr_zifencei -mabi=ilp32 -c fpga/arch/riscv/trap_entry.S -o /tmp/astra-trap-entry.o
