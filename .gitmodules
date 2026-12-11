@@ -1,0 +1,3 @@
+[submodule "fpga/rtl/vendor/SparrowRV"]
+	path = fpga/rtl/vendor/SparrowRV
+	url = https://github.com/xiaowuzxc/SparrowRV.git
