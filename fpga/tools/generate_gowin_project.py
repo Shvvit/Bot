@@ -45,6 +45,7 @@ def main() -> int:
     rtl_files = sorted(
         path for path in rtl_root.rglob("*.v")
         if "tb" not in path.relative_to(rtl_root).parts
+        and path.name != "W25Q128JVxIM.v"
     )
     if not rtl_files:
         raise SystemExit(f"no SparrowRV Verilog files found under {rtl_root}")
