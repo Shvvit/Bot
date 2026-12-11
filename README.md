@@ -9,7 +9,7 @@ The FPGA subsystem is kept separate from the existing YouTube automation work.
 - Portable freestanding C kernel core.
 - Fixed-size cooperative round-robin scheduler.
 - Caller-owned aligned arena allocator (no malloc/free dependency).
-- RV32 machine-mode trap-frame interface and portable dispatcher.
+- RV32 machine-mode trap-frame interface and portable dispatcher.\n- Minimal command shell: help, version, status, memory and led.
 - Host unit tests and GCC/Clang CI with undefined-behavior checks.
 
 **Not yet bootable on hardware.** A RISC-V softcore, target startup/trap assembly, linker script, verified memory map and board drivers are still required.
