@@ -13,7 +13,7 @@ MAP = (ROOT / "fpga/include/astra/platform/sparrowrv_map.h").read_text(encoding=
 BOOT = (ROOT / "fpga/platform/sparrowrv/boot.c").read_text(encoding="utf-8")
 UART_TEST = (ROOT / "fpga/tests/test_uart.c").read_text(encoding="utf-8")
 PLL = (ROOT / "fpga/rtl/clock/astra_sdram_clock.v").read_text(encoding="utf-8")
-SDRAM = (ROOT / "fpga/rtl/memory/sdram.v").read_text(encoding="utf-8")
+SDRAM_PATCH = (ROOT / "fpga/tools/prepare_sparrowrv_sdram.py").read_text(encoding="utf-8")
 
 
 def require(pattern: str, text: str, message: str) -> None:
