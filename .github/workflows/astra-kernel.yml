@@ -16,13 +16,19 @@ permissions:
 
 jobs:
   host-tests:
-    name: Kernel host tests
+    name: Kernel tests (${{ matrix.compiler }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
     steps:
       - uses: actions/checkout@v4
       - name: Build and test kernel core
-        run: make -C fpga test
-      - name: Verify clean rebuild
+        run: make -C fpga clean test CC=${{ matrix.compiler }}
+      - name: Rebuild with runtime undefined-behavior checks
+        env:
+          CC: ${{ matrix.compiler }}
         run: |
           make -C fpga clean
-          make -C fpga test
+          make -C fpga test CFLAGS="-std=c11 -Wall -Wextra -Werror -pedantic -O1 -g -fsanitize=undefined -fno-sanitize-recover=all"
