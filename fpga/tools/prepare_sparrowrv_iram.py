@@ -61,6 +61,28 @@ def patch_config(path: Path) -> None:
     path.write_text(text, encoding="utf-8")
 
 
+def patch_csr_mcctr(path: Path) -> None:
+    """Keep the machine control CSR writable even when the optional SM3 core is off."""
+    text = path.read_text(encoding="utf-8")
+    old = """\`ifdef SM3_ACCL
+                \`CSR_MCCTR: begin
+                    mcctr <= idex_csr_wdata_i[4:0];
+                end
+                \`CSR_MSM3CT: begin"""
+    new = """                \`CSR_MCCTR: begin
+                    mcctr <= idex_csr_wdata_i[4:0];
+                end
+\`ifdef SM3_ACCL
+                \`CSR_MSM3CT: begin"""
+    if old in text:
+        if text.count(old) != 1:
+            raise RuntimeError(f"expected exactly one guarded MCCTR case in {path}")
+        text = text.replace(old, new, 1)
+    elif new not in text:
+        raise RuntimeError(f"could not find SparrowRV MCCTR case to unguard in {path}")
+    path.write_text(text, encoding="utf-8")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -73,8 +95,8 @@ def main() -> int:
 
     dpram = args.submodule_root / "rtl/core/dpram.v"
     iram = args.submodule_root / "rtl/core/iram.v"
-    config = args.submodule_root / "rtl/config.v"
-    if not dpram.is_file() or not iram.is_file() or not config.is_file():
+    config = args.submodule_root / "rtl/config.v"\n    csr = args.submodule_root / "rtl/core/csr.v"
+    if not dpram.is_file() or not iram.is_file() or not config.is_file() or not csr.is_file():
         raise SystemExit(f"SparrowRV RTL/config not found under {args.submodule_root}")
 
     patch_dpram(dpram)
