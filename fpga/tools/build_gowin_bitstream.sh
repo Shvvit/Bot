@@ -8,7 +8,7 @@ RTL_DIR="../rtl/vendor/SparrowRV/rtl"
 RTL_FILES=()
 while IFS= read -r file; do
     RTL_FILES+=("$file")
-done < <(find "$RTL_DIR" -type f -name '*.v' ! -path '*/tb/*' | sort)
+done < <(find "$RTL_DIR" -type f -name '*.v' ! -path '*/tb/*' ! -name 'W25Q128JVxIM.v' | sort)
 
 if [[ ! -s ../build/astra-iram.hex ]]; then
     echo "Missing ../build/astra-iram.hex; build the RV32 firmware first." >&2
