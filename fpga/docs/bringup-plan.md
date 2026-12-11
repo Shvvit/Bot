@@ -15,7 +15,7 @@ Official references:
 
 ## CPU integration decision
 
-Use the Sipeed example repository's SparrowRV implementation as the first softcore candidate because it is explicitly listed under the Tang Nano 20K examples. Before importing or modifying it, inspect its license, supported ISA/extensions, reset behavior, bus interface and timing requirements.
+Use SparrowRV as the primary softcore. The Sipeed Tang Nano 20K example references it as a submodule; the upstream GitHub mirror is pinned in this repository. It documents RV32IMZicsr, machine-mode interrupts and AXI4-Lite. Its own project status still marks CSR, bus and interrupt paths as under debug, so RTL compile/simulation and reset/trap review are mandatory before hardware use. PicoRV32 remains a simpler fallback.
 
 Do not assume the existing C trap ABI matches SparrowRV. Confirm machine-mode support and the exact register/CSR behavior first. If it does not meet the kernel contract, adapt the trap layer or choose a compatible small RV32 core.
 
