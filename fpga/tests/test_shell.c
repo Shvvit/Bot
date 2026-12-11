@@ -40,8 +40,12 @@ int main(void)
     assert(astra_shell_execute(&shell, "led 63", 6u) == 0);
     assert(last_led_mask == 63u);
     clear_output();
+    assert(astra_shell_execute(&shell, "led auto", 8u) == 0);
+    assert(last_led_mask == ASTRA_LED_AUTO_SENTINEL);
+    assert(strstr(output, "LED heartbeat enabled") != 0);
+    clear_output();
     assert(astra_shell_execute(&shell, "led 64", 6u) == -1);
-    assert(last_led_mask == 63u);
+    assert(last_led_mask == ASTRA_LED_AUTO_SENTINEL);
     clear_output();
     assert(astra_shell_execute(&shell, "reboot", 6u) == -1);
     assert(strstr(output, "unknown command") != 0);
