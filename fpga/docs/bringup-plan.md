@@ -17,7 +17,7 @@ Official references:
 
 Use SparrowRV as the primary softcore. The Sipeed Tang Nano 20K example references it as a submodule; the upstream GitHub mirror is pinned in this repository. It documents RV32IMZicsr, machine-mode interrupts and AXI4-Lite. Its own project status still marks CSR, bus and interrupt paths as under debug, so RTL compile/simulation and reset/trap review are mandatory before hardware use. PicoRV32 remains a simpler fallback.
 
-Important boot constraint: SparrowRV IRAM's RTL references a generated `../../bsp/obj/SparrowRV.mif` initialization image. ASTRA must provide a reproducible equivalent image/build flow before the softcore can execute the kernel. Do not treat an RTL-only compile as a bootable bitstream.
+Boot image pipeline: CI now links the application at `0x00002000`, packs all loadable ELF segments into an 8192-word IRAM hex image, and writes a reset-vector jump at address 0. A reproducible patch enables `$readmemh` initialization of SparrowRV's inferred block RAM. Gowin synthesis must still confirm the memory inference, initialization path and resource fit; an RTL compile is not a bootable bitstream.
 
 The machine-mode trap frame and entry assembly now match SparrowRV's exposed mepc/mcause/mtval CSRs and are cross-assembled in CI. The runtime trap handler still fails closed, and no timer interrupt is enabled. RTL compilation is not a substitute for simulation of trap entry/return on the integrated SoC.
 
@@ -38,12 +38,12 @@ HDMI, SD filesystem and bot networking are post-1.0 features unless they can be 
 ## Work sequence
 
 - H0: core license, ISA, CSR/trap interface and reference memory map reviewed; SparrowRV is pinned.
-- H1: board wrapper, reset polarity, 27 MHz clock constraint and UART/LED package pins are checked in. The boot/ISP image and hardware test remain outstanding.
+- H1: board wrapper, active-low reset, 27 MHz clock constraint and UART/LED package pins are checked in. CI builds the 32 KiB IRAM image and applies the initialization patch; Gowin synthesis and hardware test remain outstanding.
 - H2: startup assembly, application linker script, trap entry and freestanding C runtime now link as an RV32 ELF in CI.
 - H3: the current build uses SparrowRV's 16 KiB data SRAM. External SDRAM controller integration and testing are still outstanding.
 - H4: UART0, FPIOA routing and active-low LED GPIO drivers are implemented and host-tested.
 - H5: interactive shell and cooperative scheduler are in the firmware ELF, but have not yet been run on the physical board.
-- H6: complete Gowin project, boot/ISP image, bitstream, hardware test logs and 1.0 release notes remain.
+- H6: complete Gowin project, synthesis/BSRAM verification, bitstream, physical UART/LED test logs and 1.0 release notes remain.
 
 ## Non-goals for 1.0
 
