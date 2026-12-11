@@ -71,6 +71,6 @@ jobs:
           path: |
             fpga/build/astra.elf
             fpga/build/astra.map
-          fpga/build/astra-iram.hex
+            fpga/build/astra-iram.hex
           if-no-files-found: error
           retention-days: 14
