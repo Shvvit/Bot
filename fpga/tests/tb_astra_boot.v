@@ -73,6 +73,16 @@ module tb_astra_boot;
         send_byte(8'h36); // 6
         send_byte(8'h33); // 3
         send_byte(8'h0d); // CR
+        #1000;
+        $display("\\nDEBUG led_n=%b gpio_opt=%08x gpio_oec=%08x gpio_odc=%08x gpio_oe=%08x gpio_out=%08x fpioa2=%0d fpioa3=%0d",
+                 led_n,
+                 dut.u_astra_soc.inst_sysio.inst_gpio.gpio_opt,
+                 dut.u_astra_soc.inst_sysio.inst_gpio.gpio_oec,
+                 dut.u_astra_soc.inst_sysio.inst_gpio.gpio_odc,
+                 dut.u_astra_soc.inst_sysio.inst_gpio.gpio_oe,
+                 dut.u_astra_soc.inst_sysio.inst_gpio.gpio_out,
+                 dut.u_astra_soc.inst_sysio.inst_fpioa.fpioa_ot_reg[2],
+                 dut.u_astra_soc.inst_sysio.inst_fpioa.fpioa_ot_reg[3]);
         wait (led_n === 6'b000000);
 
         #(BIT_PERIOD_NS * 2.0);
