@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -66,7 +67,7 @@ def main() -> int:
         "    <FileList>",
     ]
     for path, file_type in files:
-        relative = path.relative_to(project_dir).as_posix()
+        relative = Path(os.path.relpath(path, project_dir)).as_posix()
         lines.append(
             f'        <File path="{escape(relative)}" type="{file_type}" enable="1"/>'
         )
