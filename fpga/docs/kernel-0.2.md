@@ -13,7 +13,7 @@ There is deliberately no individual free operation. A later slab allocator can s
 
 ## RISC-V trap dispatch
 
-`astra_rv32_trap_frame_t` and `astra_trap_dispatch` define a host-testable software contract. They are not yet a hardware trap-entry implementation. Assembly entry/exit code must be added only after the selected softcore, privilege mode, reset vector, interrupt wiring and ABI are verified.
+`astra_rv32_trap_frame_t` and `astra_trap_dispatch` define the software trap-frame contract. A first-draft machine-mode entry routine exists in `arch/riscv/trap_entry.S`; CI cross-assembles it for RV32IMZicsr. The current RTL boot simulation does not deliberately trigger a trap and does not prove save/restore correctness on silicon. Keep interrupts disabled until the selected core's CSR behavior, trap causes, interrupt wiring and ABI have been validated end-to-end.
 
 ## Scheduler status
 
