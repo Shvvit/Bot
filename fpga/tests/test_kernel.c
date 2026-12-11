@@ -24,6 +24,8 @@ int main(void)
     assert(task_a_runs == 2u);
     assert(task_b_runs == 2u);
 
+    astra_task_set_state(&kernel, 0u, (astra_task_state_t)99);
+    assert(kernel.tasks[0].state == ASTRA_TASK_READY);
     astra_task_set_state(&kernel, 0u, ASTRA_TASK_BLOCKED);
     astra_kernel_schedule_once(&kernel);
     assert(task_a_runs == 2u);
@@ -35,6 +37,13 @@ int main(void)
     astra_task_set_state(&kernel, 0u, ASTRA_TASK_UNUSED);
     assert(kernel.task_count == 1u);
     assert(astra_task_create(&kernel, "replacement", task_a, 0) == 0);
+    {
+        unsigned i;
+        for (i = 1u; i < ASTRA_MAX_TASKS; ++i)
+            assert(astra_task_create(&kernel, "extra", task_b, 0) == (int)i);
+        assert(astra_task_create(&kernel, "overflow", task_b, 0) == -1);
+        assert(kernel.task_count == ASTRA_MAX_TASKS);
+    }
 
     puts("ASTRA kernel tests: PASS");
     return 0;
