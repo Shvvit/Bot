@@ -1,5 +1,6 @@
 #include "astra/memory.h"
 #include "astra/trap.h"
+#include "astra/platform/sparrowrv_map.h"
 #include <assert.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -18,6 +19,12 @@ int main(void)
     void *a, *b;
     astra_rv32_trap_frame_t frame = {{0}, 0x100u, 2u, 0u};
     unsigned calls = 0u;
+    assert(ASTRA_SPARROWRV_IRAM_BASE == 0x00000000u);
+    assert(ASTRA_SPARROWRV_IRAM_SIZE == 32768u);
+    assert(ASTRA_SPARROWRV_SRAM_BASE == 0x10000000u);
+    assert(ASTRA_SPARROWRV_SRAM_SIZE == 16384u);
+    assert(ASTRA_SPARROWRV_UART0_BASE == 0x20000000u);
+    assert(ASTRA_SPARROWRV_GPIO_BASE == 0x20000400u);
     assert(astra_arena_init(&arena, storage, sizeof(storage)) == 0);
     assert(astra_arena_available(&arena) == sizeof(storage));
     a = astra_arena_alloc(&arena, 7u, 8u);
