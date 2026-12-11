@@ -148,10 +148,10 @@ void astra_boot_main(void)
     if (astra_task_create(&kernel, "shell", astra_shell_task, 0) < 0)
         astra_halt();
 
-    astra_console_write("\r\nASTRA FPGA OS 0.2\r\n", 22u);
-    astra_console_write("SparrowRV / RV32IMZicsr\r\n", 25u);
-    astra_console_write("Type help for commands.\r\n", 26u);
-    astra_console_write("astra> ", 7u);
+    UART_TEXT("\r\nASTRA FPGA OS 0.2\r\n");
+    UART_TEXT("SparrowRV / RV32IMZicsr\r\n");
+    UART_TEXT("Type help for commands.\r\n");
+    UART_TEXT("astra> ");
 
     for (;;) {
         astra_kernel_tick(&kernel);
