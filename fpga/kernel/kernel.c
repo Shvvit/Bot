@@ -100,8 +100,10 @@ void astra_kernel_schedule_once(astra_kernel_t *kernel)
 void astra_kernel_panic(astra_kernel_t *kernel, const char *reason)
 {
     static const char prefix[] = "\nASTRA PANIC: ";
+    static const char unknown[] = "unknown reason";
     static const char newline[] = "\n";
     if (kernel == 0 || kernel->console.write == 0) return;
+    if (reason == 0 || reason[0] == '\0') reason = unknown;
     kernel->console.write(prefix, (uint32_t)(sizeof(prefix) - 1u));
     kernel->console.write(reason, astra_strlen(reason));
     kernel->console.write(newline, 1u);
