@@ -25,11 +25,11 @@ The SYSIO decoder uses address bits [11:8] to select a peripheral and each perip
 | GPIO | 0x20000400 |
 | FPIOA | 0x20000F00 |
 
-Register offsets and access widths must be read from each peripheral RTL before writing drivers. The current ASTRA shell only uses injected callbacks and does not access these addresses directly.
+Register offsets and access widths must be read from each peripheral RTL before writing drivers. ASTRA now has a UART0 driver at the verified UART0 window, an FPIOA route for UART0 and GPO0..GPO5, and a GPIO driver for the six active-low LEDs. The shell still uses injected callbacks rather than hard-coding MMIO itself.
 
 ## Clock and timer notes
 
-The SparrowRV RTL config sets CPU_CLOCK_HZ to 25 MHz. This is a core configuration value, not proof that the Tang Nano 20K board wrapper supplies that clock. Verify the actual clock source and generated clock constraints before setting UART divisors or enabling timers.
+The SparrowRV RTL config contains a 25 MHz software constant. The ASTRA Tang Nano 20K wrapper uses SYS_CLK4 on package pin 4, documented as 27 MHz, and the UART driver is initialized with 27,000,000 Hz (divider 234 at 115200 baud). Timer conversion must also use the actual 27 MHz board clock. Reconcile the upstream core's compile-time clock metadata before using timer-based scheduling.
 
 SparrowRV implements machine CSRs including mstatus, mie, mtvec, mscratch, mepc, mcause and mtval. Its timer uses project-specific CSRs mtime, mtimecmp and mcctr; do not treat these as standard memory-mapped peripherals. Confirm the timer enable and compare semantics in the pinned CSR RTL before enabling timer interrupts.
 
