@@ -64,16 +64,16 @@ def patch_config(path: Path) -> None:
 def patch_csr_mcctr(path: Path) -> None:
     """Keep the machine control CSR writable even when the optional SM3 core is off."""
     text = path.read_text(encoding="utf-8")
-    old = """\`ifdef SM3_ACCL
-                \`CSR_MCCTR: begin
+    old = """`ifdef SM3_ACCL
+                `CSR_MCCTR: begin
                     mcctr <= idex_csr_wdata_i[4:0];
                 end
-                \`CSR_MSM3CT: begin"""
-    new = """                \`CSR_MCCTR: begin
+                `CSR_MSM3CT: begin"""
+    new = """                `CSR_MCCTR: begin
                     mcctr <= idex_csr_wdata_i[4:0];
                 end
-\`ifdef SM3_ACCL
-                \`CSR_MSM3CT: begin"""
+`ifdef SM3_ACCL
+                `CSR_MSM3CT: begin"""
     if old in text:
         if text.count(old) != 1:
             raise RuntimeError(f"expected exactly one guarded MCCTR case in {path}")
@@ -95,14 +95,16 @@ def main() -> int:
 
     dpram = args.submodule_root / "rtl/core/dpram.v"
     iram = args.submodule_root / "rtl/core/iram.v"
-    config = args.submodule_root / "rtl/config.v"\n    csr = args.submodule_root / "rtl/core/csr.v"
+    config = args.submodule_root / "rtl/config.v"
+    csr = args.submodule_root / "rtl/core/csr.v"
     if not dpram.is_file() or not iram.is_file() or not config.is_file() or not csr.is_file():
         raise SystemExit(f"SparrowRV RTL/config not found under {args.submodule_root}")
 
     patch_dpram(dpram)
     patch_iram(iram)
     patch_config(config)
-    print("Prepared SparrowRV IRAM for ../build/astra-iram.hex at 27 MHz")
+    patch_csr_mcctr(csr)
+    print("Prepared SparrowRV IRAM, 27 MHz clock and unconditional MCCTR CSR")
     return 0
 
 
