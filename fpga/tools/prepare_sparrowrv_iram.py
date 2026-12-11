@@ -8,7 +8,7 @@ from pathlib import Path
 
 DPRAM_ARRAY = "reg [RAM_WIDTH-1:0] BRAM [0:RAM_DEPTH-1];"
 IRAM_OLD = '.INIT_FILE("../../bsp/obj/SparrowRV.mif")'
-IRAM_NEW = '.INIT_FILE("fpga/build/astra-iram.hex")'
+IRAM_NEW = '.INIT_FILE("../build/astra-iram.hex")'
 
 
 def patch_dpram(path: Path) -> None:
@@ -67,7 +67,7 @@ def main() -> int:
 
     patch_dpram(dpram)
     patch_iram(iram)
-    print("Prepared SparrowRV IRAM for fpga/build/astra-iram.hex")
+    print("Prepared SparrowRV IRAM for ../build/astra-iram.hex")
     return 0
 
 
