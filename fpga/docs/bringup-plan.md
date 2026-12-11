@@ -17,6 +17,8 @@ Official references:
 
 Use SparrowRV as the primary softcore. The Sipeed Tang Nano 20K example references it as a submodule; the upstream GitHub mirror is pinned in this repository. It documents RV32IMZicsr, machine-mode interrupts and AXI4-Lite. Its own project status still marks CSR, bus and interrupt paths as under debug, so RTL compile/simulation and reset/trap review are mandatory before hardware use. PicoRV32 remains a simpler fallback.
 
+Important boot constraint: SparrowRV IRAM's RTL references a generated `../../bsp/obj/SparrowRV.mif` initialization image. ASTRA must provide a reproducible equivalent image/build flow before the softcore can execute the kernel. Do not treat an RTL-only compile as a bootable bitstream.
+
 Do not assume the existing C trap ABI matches SparrowRV. Confirm machine-mode support and the exact register/CSR behavior first. If it does not meet the kernel contract, adapt the trap layer or choose a compatible small RV32 core.
 
 ## Minimal 1.0 acceptance target
@@ -36,10 +38,10 @@ HDMI, SD filesystem and bot networking are post-1.0 features unless they can be 
 ## Work sequence
 
 - H0: verify core license, ISA, reset and bus contract.
-- H1: integrate CPU, clock/reset and on-chip boot ROM/RAM; simulate reset and UART TX.
+- H1: integrate CPU, clock/reset and on-chip boot ROM/RAM; simulate reset and UART TX. A first board wrapper and UART pin constraints now exist, but the boot image and physical test are still outstanding.
 - H2: add linker script, startup assembly and minimal freestanding C runtime.
 - H3: map verified SDRAM controller and add kernel arena.
-- H4: connect UART and LED MMIO using addresses from the actual integration.
+- H4: connect UART and LED MMIO using addresses from the actual integration. UART0 register offsets and FPIOA routing are now documented and host-tested; the board wrapper maps FPIOA channels 0/1 to package pins 69/70.
 - H5: bring up scheduler and shell on hardware.
 - H6: package bitstream, build instructions, test logs and 1.0 release notes.
 
