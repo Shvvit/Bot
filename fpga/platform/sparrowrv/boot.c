@@ -4,6 +4,7 @@
 #include "astra/trap.h"
 #include "astra/platform/sparrowrv_map.h"
 #include "astra/platform/uart.h"
+#include "astra/platform/io.h"
 #include "astra/platform/fpioa.h"
 #include <stddef.h>
 #include <stdint.h>
@@ -14,6 +15,7 @@ extern uint8_t __heap_end[];
 static astra_kernel_t kernel;
 static astra_arena_t arena;
 static astra_shell_t shell;
+static astra_sparrowrv_io_t board_io;
 static char input_line[64];
 
 #define UART_TEXT(s) do { if (astra_uart0_write((s), (uint32_t)(sizeof(s) - 1u)) != 0) astra_halt(); } while (0)
@@ -30,6 +32,11 @@ static void astra_halt(void)
 static void astra_console_write(const char *data, uint32_t length)
 {
     if (astra_uart0_write(data, length) != 0) astra_halt();
+}
+
+static void astra_console_set_leds(uint32_t mask)
+{
+    astra_sparrowrv_set_leds(&board_io, mask);
 }
 
 astra_trap_action_t astra_rv32_trap_handler(astra_rv32_trap_frame_t *frame)
@@ -52,7 +59,7 @@ void astra_boot_main(void)
         astra_halt();
 
     console.write = astra_console_write;
-    console.set_leds = 0;
+    console.set_leds = astra_console_set_leds;
     astra_kernel_init(&kernel, &console);
 
     if ((uintptr_t)__heap_end <= (uintptr_t)__heap_start)
