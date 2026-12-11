@@ -6,12 +6,13 @@ RISCV_FLAGS = -march=rv32im_zicsr_zifencei -mabi=ilp32 -Os -ffreestanding -fno-b
 
 .PHONY: test clean firmware
 
-test: build/test_kernel build/test_memory_trap build/test_shell build/test_uart build/test_fpioa
+test: build/test_kernel build/test_memory_trap build/test_shell build/test_uart build/test_fpioa build/test_io
 	./build/test_kernel
 	./build/test_memory_trap
 	./build/test_shell
 	./build/test_uart
 	./build/test_fpioa
+	./build/test_io
 
 firmware: build/astra.elf
 
@@ -31,12 +32,16 @@ build/test_uart: platform/sparrowrv/uart.c tests/test_uart.c include/astra/platf
 	mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) platform/sparrowrv/uart.c tests/test_uart.c -o $@
 
-build/astra.elf: arch/riscv/start.s arch/riscv/trap_entry.S linker/sparrowrv.ld kernel/kernel.c kernel/memory.c kernel/trap.c kernel/shell.c platform/sparrowrv/uart.c platform/sparrowrv/fpioa.c platform/sparrowrv/boot.c
+build/test_io: platform/sparrowrv/io.c platform/sparrowrv/fpioa.c tests/test_io.c include/astra/platform/io.h include/astra/platform/fpioa.h include/astra/platform/sparrowrv_map.h
+	mkdir -p build
+	$(CC) $(CPPFLAGS) $(CFLAGS) platform/sparrowrv/io.c platform/sparrowrv/fpioa.c tests/test_io.c -o $@
+
+build/astra.elf: arch/riscv/start.s arch/riscv/trap_entry.S linker/sparrowrv.ld kernel/kernel.c kernel/memory.c kernel/trap.c kernel/shell.c platform/sparrowrv/uart.c platform/sparrowrv/fpioa.c platform/sparrowrv/io.c platform/sparrowrv/boot.c
 	mkdir -p build
 	$(RISCV_CC) $(RISCV_FLAGS) -nostdlib -Wl,-T,linker/sparrowrv.ld -Wl,--gc-sections -Wl,-Map,build/astra.map \
 		arch/riscv/start.s arch/riscv/trap_entry.S \
 		kernel/kernel.c kernel/memory.c kernel/trap.c kernel/shell.c \
-		platform/sparrowrv/uart.c platform/sparrowrv/io.c platform/sparrowrv/boot.c \
+		platform/sparrowrv/uart.c platform/sparrowrv/fpioa.c platform/sparrowrv/io.c platform/sparrowrv/boot.c \
 		-lgcc -o $@
 
 clean:
