@@ -6,11 +6,12 @@ RISCV_FLAGS = -march=rv32im_zicsr_zifencei -mabi=ilp32 -Os -ffreestanding -fno-b
 
 .PHONY: test clean firmware
 
-test: build/test_kernel build/test_memory_trap build/test_shell build/test_uart
+test: build/test_kernel build/test_memory_trap build/test_shell build/test_uart build/test_fpioa
 	./build/test_kernel
 	./build/test_memory_trap
 	./build/test_shell
 	./build/test_uart
+	./build/test_fpioa
 
 firmware: build/astra.elf
 
@@ -40,3 +41,7 @@ build/astra.elf: arch/riscv/start.s arch/riscv/trap_entry.S linker/sparrowrv.ld 
 
 clean:
 	rm -rf build
+
+build/test_fpioa: platform/sparrowrv/fpioa.c tests/test_fpioa.c include/astra/platform/fpioa.h include/astra/platform/sparrowrv_map.h
+	mkdir -p build
+	$(CC) $(CPPFLAGS) $(CFLAGS) platform/sparrowrv/fpioa.c tests/test_fpioa.c -o $@
