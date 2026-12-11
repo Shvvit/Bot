@@ -10,6 +10,7 @@ while IFS= read -r file; do
     RTL_FILES+=("$file")
 done < <(find "$RTL_DIR" -type f -name '*.v' ! -path '*/tb/*' ! -name 'W25Q128JVxIM.v' | sort)
 RTL_FILES+=("../rtl/clock/astra_sdram_clock.v")
+RTL_FILES+=("../rtl/clock/gowin_rpll_blackbox.v")
 RTL_FILES+=("../rtl/memory/astra_sdram_axi_bridge.v")
 RTL_FILES+=("../rtl/memory/sdram.v")
 
