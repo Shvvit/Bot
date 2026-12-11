@@ -89,6 +89,11 @@ module tb_astra_boot;
         if (led_n !== 6'b000000)
             $fatal(1, "led 63 did not drive all six active-low pins low");
 
+        /* The shell prints its acknowledgement before it can read another command. */
+        wait (prompt_seen === 1'b1);
+        #(BIT_PERIOD_NS * 2.0);
+        prompt_seen = 1'b0;
+
         send_byte(8'h6c); // l
         send_byte(8'h65); // e
         send_byte(8'h64); // d
