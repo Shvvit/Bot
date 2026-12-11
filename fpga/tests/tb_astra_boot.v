@@ -11,6 +11,7 @@ module tb_astra_boot;
 
     reg prompt_seen = 1'b0;
     reg [7:0] received_byte;
+    reg [63:0] mtime_snapshot;
     integer i;
 
     always #18.5185 clk_27m = ~clk_27m;
