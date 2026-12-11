@@ -22,6 +22,15 @@ module tb_astra_boot;
         .fpioa(fpioa)
     );
 
+    /* Trace real AXI writes into the GPIO peripheral while debugging MMIO. */
+    always @(posedge clk_27m) begin
+        if (dut.u_astra_soc.inst_sysio.we_en[4] === 1'b1)
+            $display("GPIO MMIO write: offset=%02x data=%08x strb=%b",
+                     dut.u_astra_soc.inst_sysio.waddr,
+                     dut.u_astra_soc.inst_sysio.din,
+                     dut.u_astra_soc.inst_sysio.sel);
+    end
+
     task automatic receive_byte(output reg [7:0] value);
         integer bit_index;
         begin
@@ -73,7 +82,7 @@ module tb_astra_boot;
         send_byte(8'h36); // 6
         send_byte(8'h33); // 3
         send_byte(8'h0d); // CR
-        #1000;
+        repeat (10000) @(posedge clk_27m);
         $display("\\nDEBUG led_n=%b gpio_opt=%08x gpio_oec=%08x gpio_odc=%08x gpio_oe=%08x gpio_out=%08x fpioa2=%0d fpioa3=%0d",
                  led_n,
                  dut.u_astra_soc.inst_sysio.inst_gpio.gpio_opt,
