@@ -58,3 +58,7 @@ jobs:
       - name: Assemble SparrowRV machine-mode trap entry
         run: |
           riscv64-unknown-elf-gcc -march=rv32im_zicsr_zifencei -mabi=ilp32 -c fpga/arch/riscv/trap_entry.S -o /tmp/astra-trap-entry.o
+      - name: Link freestanding ASTRA firmware
+        run: |
+          make -C fpga clean firmware RISCV_CC=riscv64-unknown-elf-gcc
+          riscv64-unknown-elf-size fpga/build/astra.elf
