@@ -74,6 +74,10 @@ module tb_astra_boot;
         resetn = 1'b1;
 
         wait (prompt_seen === 1'b1);
+        mtime_snapshot = dut.u_astra_soc.inst_core.inst_csr.mtime;
+        repeat (1000) @(posedge clk_27m);
+        if (dut.u_astra_soc.inst_core.inst_csr.mtime <= mtime_snapshot)
+            $fatal(1, "SparrowRV mtime did not advance after mcctr[2] enable");
         #(BIT_PERIOD_NS * 2.0);
         prompt_seen = 1'b0;
 
