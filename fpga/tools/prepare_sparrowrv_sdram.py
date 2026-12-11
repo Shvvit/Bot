@@ -108,11 +108,13 @@ sdram #(.FREQ(27_000_000)) u_astra_sdram_controller (
 );
 
 axi4lite_2mt16s inst_axi4lite_2mt16s"""
-    if anchor in text:
+    if "u_astra_sdram_bridge" in text:
+        pass
+    elif anchor in text:
         if text.count(anchor) != 1:
             raise RuntimeError("expected exactly one AXI interconnect instance")
         text = text.replace(anchor, insert, 1)
-    elif "u_astra_sdram_bridge" not in text:
+    else:
         raise RuntimeError("SparrowRV AXI interconnect insertion point not found")
 
     path.write_text(text, encoding="utf-8")
