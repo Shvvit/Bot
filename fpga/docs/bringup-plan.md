@@ -38,11 +38,11 @@ HDMI, SD filesystem and bot networking are post-1.0 features unless they can be 
 ## Work sequence
 
 - H0: core license, ISA, CSR/trap interface and reference memory map reviewed; SparrowRV is pinned.
-- H1: board wrapper, active-low reset, 27 MHz clock constraint and UART/LED package pins are checked in. CI builds and simulates the 32 KiB IRAM image; the full SoC boot, UART shell and six LED outputs pass RTL simulation. Gowin synthesis and hardware test remain outstanding.
+- H1: board wrapper, active-low reset, 27 MHz clock constraint and UART/LED package pins are checked in. CI builds and simulates the 32 KiB IRAM image, verifies the SparrowRV mtime counter, and boots the full SoC with two cooperative tasks; UART shell and six LED outputs pass RTL simulation. Gowin synthesis and hardware test remain outstanding.
 - H2: startup assembly, application linker script, trap entry and freestanding C runtime now link as an RV32 ELF in CI.
 - H3: the current build uses SparrowRV's 16 KiB data SRAM. External SDRAM controller integration and testing are still outstanding.
 - H4: UART0, FPIOA routing and active-low LED GPIO drivers are implemented, host-tested and verified in full SoC RTL simulation.
-- H5: interactive shell runs in RTL simulation and accepts UART LED commands. The scheduler loop is active, but no bounded application tasks or heartbeat task have been added yet; physical-board behavior remains untested.
+- H5: two cooperative tasks are created at boot: UART shell and mtime-polled heartbeat. SparrowRV's custom `mtime` CSR is enabled through `mcctr[2]`; CI verifies that it advances. The shell supports `led auto` to resume heartbeat after a manual LED override. Full RTL simulation verifies shell input and all six manual LED outputs; the 0.5 s heartbeat transition and physical-board behavior still need a hardware test.
 - H6: Gowin synthesis/BSRAM verification, place-and-route, bitstream, physical UART/LED test logs and 1.0 release notes remain. CI now generates the project descriptor and implementation settings.
 
 ## Non-goals for 1.0
