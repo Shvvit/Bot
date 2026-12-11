@@ -43,7 +43,7 @@ HDMI, SD filesystem and bot networking are post-1.0 features unless they can be 
 - H3: the current build uses SparrowRV's 16 KiB data SRAM. External SDRAM controller integration and testing are still outstanding.
 - H4: UART0, FPIOA routing and active-low LED GPIO drivers are implemented and host-tested.
 - H5: interactive shell and cooperative scheduler are in the firmware ELF, but have not yet been run on the physical board.
-- H6: complete Gowin project, synthesis/BSRAM verification, bitstream, physical UART/LED test logs and 1.0 release notes remain.
+- H6: Gowin synthesis/BSRAM verification, place-and-route, bitstream, physical UART/LED test logs and 1.0 release notes remain. CI now generates the project descriptor and implementation settings.
 
 ## Non-goals for 1.0
 
