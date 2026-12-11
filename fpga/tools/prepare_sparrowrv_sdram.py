@@ -6,7 +6,7 @@ from pathlib import Path
 
 def patch(path: Path) -> None:
     text = path.read_text(encoding="utf-8")
-    old = "output wire core_ex_trap_ready\\n);"
+    old = "output wire core_ex_trap_ready" + chr(10) + ");"
     new = """output wire core_ex_trap_ready,
     input wire clk_sdram,
     inout wire [31:0] IO_sdram_dq,
