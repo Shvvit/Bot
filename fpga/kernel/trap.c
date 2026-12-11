@@ -1,4 +1,10 @@
 #include "astra/trap.h"
+#include <stddef.h>
+
+_Static_assert(sizeof(uint32_t) == 4u, "ASTRA requires 32-bit uint32_t");
+_Static_assert(offsetof(astra_rv32_trap_frame_t, mepc) == 128u, "trap frame mepc offset mismatch");
+_Static_assert(offsetof(astra_rv32_trap_frame_t, mcause) == 132u, "trap frame mcause offset mismatch");
+_Static_assert(offsetof(astra_rv32_trap_frame_t, mtval) == 136u, "trap frame mtval offset mismatch");
 astra_trap_action_t astra_trap_dispatch(
     astra_rv32_trap_frame_t *frame,
     astra_trap_handler_fn handler,
