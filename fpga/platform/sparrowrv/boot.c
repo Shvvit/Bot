@@ -4,6 +4,7 @@
 #include "astra/trap.h"
 #include "astra/platform/sparrowrv_map.h"
 #include "astra/platform/uart.h"
+#include "astra/platform/fpioa.h"
 #include <stddef.h>
 #include <stdint.h>
 
@@ -45,7 +46,9 @@ void astra_boot_main(void)
     int previous_was_cr = 0;
     uint8_t ch;
 
-    if (astra_uart0_init(ASTRA_SPARROWRV_REFERENCE_HZ, 115200u) != 0)
+    if (astra_fpioa_tn20k_uart0_init() != 0)
+        astra_halt();
+    if (astra_uart0_init(ASTRA_TN20K_CLOCK_HZ, 115200u) != 0)
         astra_halt();
 
     console.write = astra_console_write;
