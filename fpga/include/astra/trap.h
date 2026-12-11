@@ -29,6 +29,8 @@ astra_trap_action_t astra_trap_dispatch(
     astra_rv32_trap_frame_t *frame,
     astra_trap_handler_fn handler,
     void *context);
+/* Implement this function in the platform/kernel integration before enabling traps. */
+astra_trap_action_t astra_rv32_trap_handler(astra_rv32_trap_frame_t *frame);
 int astra_trap_is_interrupt(const astra_rv32_trap_frame_t *frame);
 uint32_t astra_trap_cause_code(const astra_rv32_trap_frame_t *frame);
 #endif
