@@ -61,6 +61,8 @@ jobs:
           RTL_DIR="fpga/rtl/vendor/SparrowRV/rtl"
           iverilog -g2012 -I "$RTL_DIR" -s tb_iram_image -o /tmp/astra-iram-test.vvp "$RTL_DIR/core/dpram.v" fpga/tests/tb_iram_image.v
           vvp /tmp/astra-iram-test.vvp
+      - name: Generate Gowin project descriptor
+        run: python3 fpga/tools/generate_gowin_project.py
       - name: Compile SparrowRV SoC and Tang Nano 20K wrapper
         shell: bash
         run: |
@@ -79,5 +81,7 @@ jobs:
             fpga/build/astra.elf
             fpga/build/astra.map
             fpga/build/astra-iram.hex
+            fpga/gowin/astra_tang_nano_20k.gprj
+            fpga/gowin/impl/project_process_config.json
           if-no-files-found: error
           retention-days: 14
