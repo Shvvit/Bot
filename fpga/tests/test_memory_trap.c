@@ -44,6 +44,7 @@ int main(void)
     assert(frame.mepc == 0x104u);
     assert(calls == 1u);
     assert(astra_trap_dispatch(&frame, 0, &calls) == ASTRA_TRAP_FATAL);
+    assert(astra_rv32_trap_handler(&frame) == ASTRA_TRAP_FATAL);
     puts("ASTRA memory/trap tests: PASS");
     return 0;
 }
