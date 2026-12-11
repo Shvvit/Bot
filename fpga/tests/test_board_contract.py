@@ -71,7 +71,7 @@ def main() -> int:
             "PLL feedback divider must produce the 864 MHz VCO")
     require(r"defparam u_pll\.ODIV_SEL\s*=\s*32", PLL,
             "PLL output divider must produce the 27 MHz system clock")
-    require(r"\.FREQ\(27_000_000\)", SDRAM,
+    require(r"\.FREQ\(27_000_000\)", SDRAM_PATCH,
             "SDRAM controller timing must match the 27 MHz PLL output")
 
     print("ASTRA Tang Nano 20K board contract: PASS")
