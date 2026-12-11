@@ -22,7 +22,14 @@ def main() -> int:
         iram = root / "iram.v"
         config = root / "config.v"
         csr = root / "csr.v"
-        csr = root / "csr.v"
+        (root / "rtl/soc").mkdir(parents=True)
+        (root / "rtl/perips/sysio").mkdir(parents=True)
+        soc = root / "rtl/soc/sparrow_soc.v"
+        sysio = root / "rtl/perips/sysio/sysio.v"
+        fpioa = root / "rtl/perips/sysio/fpioa.v"
+        soc.write_text("inout wire [31:0] fpioa;\n", encoding="utf-8")
+        sysio.write_text("inout wire [31:0] fpioa;\n", encoding="utf-8")
+        fpioa.write_text("inout wire [31:0] fpioa;\nfor ( i=0 ; i<32 ; i=i+1 ) begin\n", encoding="utf-8")
 
         dpram.write_text(
             'parameter INIT_FILE = "NONE";\n'
@@ -52,7 +59,7 @@ def main() -> int:
             PATCHER.patch_iram(iram)
             PATCHER.patch_config(config)
             PATCHER.patch_csr_mcctr(csr)
-            PATCHER.patch_csr_mcctr(csr)
+            PATCHER.patch_fpioa_width(root)
 
         dpram_text = dpram.read_text(encoding="utf-8")
         assert dpram_text.count("$readmemh(INIT_FILE, BRAM)") == 1
@@ -67,6 +74,11 @@ def main() -> int:
         assert csr_text.count("`CSR_MCCTR: begin") == 1
         assert csr_text.index("`CSR_MCCTR: begin") < csr_text.index("`ifdef SM3_ACCL")
         assert csr_text.count("`CSR_MSM3CT: begin") == 1
+        assert "[7:0] fpioa" in soc.read_text(encoding="utf-8")
+        assert "[7:0] fpioa" in sysio.read_text(encoding="utf-8")
+        fpioa_text = fpioa.read_text(encoding="utf-8")
+        assert "[7:0] fpioa" in fpioa_text
+        assert "i<8" in fpioa_text
 
     print("SparrowRV preparation patch tests: PASS")
     return 0
