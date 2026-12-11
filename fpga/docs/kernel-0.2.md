@@ -17,7 +17,7 @@ There is deliberately no individual free operation. A later slab allocator can s
 
 ## Scheduler status
 
-The current scheduler is cooperative. Preemptive context switching is deferred until a real timer interrupt, per-task stacks and a verified assembly save/restore path exist.
+The scheduler is cooperative. The boot image creates two bounded tasks: a UART shell task and an LED heartbeat task. The heartbeat polls SparrowRV's custom `mtime` CSR; `mcctr[2]` enables the counter. This is not a standard RISC-V timer interface and does not use interrupts. Preemptive context switching remains deferred until a real interrupt path, per-task stacks and a verified assembly save/restore path exist. A manual `led` command overrides the heartbeat; `led auto` re-enables it.
 
 ## Validation
 
