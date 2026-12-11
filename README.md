@@ -11,7 +11,7 @@ Experimental bare-metal operating system for the Sipeed Tang Nano 20K (Gowin GW2
 - Pinned SparrowRV softcore submodule and reference platform memory map.
 - Host tests on GCC and Clang with UBSan; SparrowRV RTL compile and RV32 assembly cross-assembly in GitHub Actions.
 
-**The freestanding RV32 application now links successfully in CI.** The current ELF is 7,684 bytes total (3,220 bytes text, 4,464 bytes BSS) and is published with its linker map as a GitHub Actions artifact. This is an application ELF for the reference SparrowRV memory layout, not a bitstream or a ready-to-flash image. Hardware boot still requires the boot/ISP image, Tang Nano 20K top-level wrapper, verified clock/reset/pin constraints, UART routing, bitstream build and physical-board testing.
+**The freestanding RV32 application now links successfully in CI.** The current ELF is 8,056 bytes total (3,584 bytes text, 0 bytes data, 4,472 bytes BSS) and is published with its linker map as a GitHub Actions artifact. This is an application ELF for the reference SparrowRV memory layout, not a bitstream or a ready-to-flash image. A Tang Nano 20K top-level wrapper and pin constraints now map the 27 MHz clock, reset, UART0 and six active-low LEDs. The remaining boot blocker is a reproducible IRAM initialization image: SparrowRV reserves the first 8 KiB for its boot/ISP code and links the application at 0x2000. Gowin synthesis, bitstream generation and physical-board testing are still outstanding.
 
 ## Hardware facts and constraints
 
