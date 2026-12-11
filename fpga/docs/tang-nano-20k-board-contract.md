@@ -10,6 +10,7 @@ The first ASTRA wrapper follows Sipeed's official `TangNano-20K-example/uart/src
 | `reset_button` | 88 | User key; the Sipeed UART example treats asserted reset as logic high |
 | `fpioa[0]` | 69 | UART TX to the onboard BL616 UART RX |
 | `fpioa[1]` | 70 | UART RX from the onboard BL616 UART TX |
+| `fpioa[2]` through `fpioa[7]` | 15 through 20 | Six active-low onboard user LEDs |
 
 The official board schematic labels the same connections `PIN69_SYS_TX` and `PIN70_SYS_RX`. The board wiki identifies the BL616 as the onboard FPGA JTAG and USB-to-UART debugger.
 
@@ -20,9 +21,9 @@ The SparrowRV FPIOA module starts output routes at the null function. The UART s
 - FPIOA output register at `0x20000f00 + 0` = function 7 (`UART0_TX`).
 - FPIOA input register at `0x20000f80 + 2` = channel 1 (`UART0_RX`).
 
-ASTRA's `astra_fpioa_tn20k_uart0_init()` performs this mapping. It must run before `astra_uart0_init()`.
+ASTRA's `astra_sparrowrv_io_init_mmio()` performs this mapping and configures the six GPIO LED outputs. It runs before `astra_uart0_init()`.
 
-The board wrapper's package pin constraints connect FPIOA channel 0 to package pin 69 and channel 1 to package pin 70. This pairing is deliberately explicit: logical FPIOA channel numbers are not physical pin numbers.
+The board wrapper's package pin constraints connect FPIOA channel 0 to package pin 69 and channel 1 to package pin 70. Channels 2 through 7 connect to the six active-low LEDs on package pins 15 through 20. The platform IO driver maps these to GPIO GPO0 through GPO5. This pairing is deliberately explicit: logical FPIOA channel numbers are not physical pin numbers.
 
 ## Clock mismatch to resolve in firmware
 
