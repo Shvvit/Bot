@@ -1,4 +1,5 @@
 #include "astra/platform/uart.h"
+#include "astra/platform/sparrowrv_map.h"
 #include <assert.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -9,8 +10,8 @@ int main(void)
     astra_uart_t uart = {0};
     uint8_t value = 0u;
 
-    assert(astra_uart_init(&uart, registers, 25000000u, 115200u) == 0);
-    assert(registers[ASTRA_UART_REG_BAUD] == 217u);
+    assert(astra_uart_init(&uart, registers, ASTRA_TN20K_CLOCK_HZ, 115200u) == 0);
+    assert(registers[ASTRA_UART_REG_BAUD] == 234u);
     assert(registers[ASTRA_UART_REG_CTRL] ==
            (ASTRA_UART_CTRL_TX_ENABLE | ASTRA_UART_CTRL_RX_ENABLE));
     assert(uart.tx_poll_limit > 0u);
@@ -37,7 +38,7 @@ int main(void)
     assert(astra_uart_write(&uart, 0, 1u) == -1);
     assert(astra_uart_init(&uart, registers, 0u, 115200u) == -1);
     assert(astra_uart_init(&uart, registers, 1000000u, 1u) == -1);
-    assert(astra_uart_init(0, registers, 25000000u, 115200u) == -1);
+    assert(astra_uart_init(0, registers, ASTRA_TN20K_CLOCK_HZ, 115200u) == -1);
 
     puts("ASTRA UART tests: PASS");
     return 0;
