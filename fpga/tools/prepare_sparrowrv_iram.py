@@ -9,6 +9,8 @@ from pathlib import Path
 DPRAM_ARRAY = "reg [RAM_WIDTH-1:0] BRAM [0:RAM_DEPTH-1];"
 IRAM_OLD = '.INIT_FILE("../../bsp/obj/SparrowRV.mif")'
 IRAM_NEW = '.INIT_FILE("../build/astra-iram.hex")'
+CLOCK_OLD = "`define CPU_CLOCK_HZ 25_000_000"
+CLOCK_NEW = "`define CPU_CLOCK_HZ 27_000_000"
 
 
 def patch_dpram(path: Path) -> None:
@@ -50,6 +52,15 @@ def patch_iram(path: Path) -> None:
     path.write_text(text, encoding="utf-8")
 
 
+def patch_config(path: Path) -> None:
+    text = path.read_text(encoding="utf-8")
+    if CLOCK_OLD in text:
+        text = text.replace(CLOCK_OLD, CLOCK_NEW, 1)
+    elif CLOCK_NEW not in text:
+        raise RuntimeError(f"could not find SparrowRV CPU_CLOCK_HZ definition in {path}")
+    path.write_text(text, encoding="utf-8")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -62,12 +73,14 @@ def main() -> int:
 
     dpram = args.submodule_root / "rtl/core/dpram.v"
     iram = args.submodule_root / "rtl/core/iram.v"
-    if not dpram.is_file() or not iram.is_file():
-        raise SystemExit(f"SparrowRV RTL not found under {args.submodule_root}")
+    config = args.submodule_root / "rtl/config.v"
+    if not dpram.is_file() or not iram.is_file() or not config.is_file():
+        raise SystemExit(f"SparrowRV RTL/config not found under {args.submodule_root}")
 
     patch_dpram(dpram)
     patch_iram(iram)
-    print("Prepared SparrowRV IRAM for ../build/astra-iram.hex")
+    patch_config(config)
+    print("Prepared SparrowRV IRAM for ../build/astra-iram.hex at 27 MHz")
     return 0
 
 
