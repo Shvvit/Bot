@@ -88,6 +88,10 @@ jobs:
         run: |
           iverilog -g2012 -s tb_astra_sdram_init -o /tmp/astra-sdram.vvp fpga/rtl/memory/sdram.v fpga/tests/tb_astra_sdram_init.v
           vvp /tmp/astra-sdram.vvp
+      - name: Simulate AXI-to-SDRAM bridge transactions
+        run: |
+          iverilog -g2012 -s tb_astra_sdram_axi_bridge -o /tmp/astra-sdram-bridge.vvp fpga/rtl/memory/astra_sdram_axi_bridge.v fpga/tests/tb_astra_sdram_axi_bridge.v
+          vvp /tmp/astra-sdram-bridge.vvp
       - name: Assemble SparrowRV machine-mode trap entry
         run: |
           riscv64-unknown-elf-gcc -march=rv32im_zicsr_zifencei -mabi=ilp32 -c fpga/arch/riscv/trap_entry.S -o /tmp/astra-trap-entry.o
