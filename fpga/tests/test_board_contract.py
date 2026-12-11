@@ -53,7 +53,7 @@ def main() -> int:
     require(r"input\s+wire\s+resetn", TOP, "Top-level reset port changed")
     require(r"inout\s+wire\s+\[7:0\]\s+fpioa", TOP,
             "Top-level FPIOA must expose only the eight board-routed pins")
-    require(r"\.fpioa\s+\(fpioa\)", TOP,
+    require(r"\.fpioa\s*\(fpioa\)", TOP,
             "Eight-bit board FPIOA must connect directly to SparrowRV")
     for port in (
         "O_sdram_clk", "O_sdram_cke", "O_sdram_cs_n", "O_sdram_cas_n",
