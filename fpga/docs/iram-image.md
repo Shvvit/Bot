@@ -47,4 +47,4 @@ Reference: [Gowin HDL Coding User Guide — RAM initialization](https://cdn.gowi
 
 ## What this does not prove
 
-CI validates the ELF-to-IRAM packer and applies the RTL patch to the pinned submodule before compiling the board wrapper. It does not run Gowin synthesis, confirm BSRAM inference/resource fit, create a bitstream, program the FPGA or prove physical boot. Those remain separate hardware acceptance steps.
+CI unit-tests the ELF-to-IRAM packer, applies the RTL patch to the pinned submodule, simulates the initialized dual-port IRAM to verify the reset jump and non-empty application entry, then compiles the complete SoC and board wrapper. It does not run Gowin synthesis, confirm BSRAM inference/resource fit, create a bitstream, program the FPGA or prove physical boot. Those remain separate hardware acceptance steps.
