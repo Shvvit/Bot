@@ -83,6 +83,33 @@ def patch_csr_mcctr(path: Path) -> None:
     path.write_text(text, encoding="utf-8")
 
 
+
+def patch_fpioa_width(submodule_root: Path) -> None:
+    """Expose only the eight FPIOA pins physically routed on the Tang Nano wrapper."""
+    soc = submodule_root / "rtl/soc/sparrow_soc.v"
+    sysio = submodule_root / "rtl/perips/sysio/sysio.v"
+    fpioa = submodule_root / "rtl/perips/sysio/fpioa.v"
+    for path in (soc, sysio, fpioa):
+        text = path.read_text(encoding="utf-8")
+        old = "inout wire [31:0] fpioa"
+        new = "inout wire [7:0] fpioa"
+        if old in text:
+            if text.count(old) != 1:
+                raise RuntimeError(f"expected one FPIOA port declaration in {path}")
+            text = text.replace(old, new, 1)
+        elif new not in text:
+            raise RuntimeError(f"could not find FPIOA port declaration in {path}")
+        if path == fpioa:
+            loop_old = "for ( i=0 ; i<32 ; i=i+1 ) begin"
+            loop_new = "for ( i=0 ; i<8 ; i=i+1 ) begin"
+            if loop_old in text:
+                if text.count(loop_old) != 1:
+                    raise RuntimeError(f"expected one FPIOA output bridge loop in {path}")
+                text = text.replace(loop_old, loop_new, 1)
+            elif loop_new not in text:
+                raise RuntimeError(f"could not find FPIOA output bridge loop in {path}")
+        path.write_text(text, encoding="utf-8")
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -97,6 +124,9 @@ def main() -> int:
     iram = args.submodule_root / "rtl/core/iram.v"
     config = args.submodule_root / "rtl/config.v"
     csr = args.submodule_root / "rtl/core/csr.v"
+    soc = args.submodule_root / "rtl/soc/sparrow_soc.v"
+    sysio = args.submodule_root / "rtl/perips/sysio/sysio.v"
+    fpioa = args.submodule_root / "rtl/perips/sysio/fpioa.v"
     if not dpram.is_file() or not iram.is_file() or not config.is_file() or not csr.is_file():
         raise SystemExit(f"SparrowRV RTL/config not found under {args.submodule_root}")
 
@@ -104,7 +134,8 @@ def main() -> int:
     patch_iram(iram)
     patch_config(config)
     patch_csr_mcctr(csr)
-    print("Prepared SparrowRV IRAM, 27 MHz clock and unconditional MCCTR CSR")
+    patch_fpioa_width(args.submodule_root)
+    print("Prepared SparrowRV IRAM, 27 MHz clock, MCCTR CSR and 8-pin FPIOA")
     return 0
 
 
