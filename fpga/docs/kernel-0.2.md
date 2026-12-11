@@ -22,3 +22,18 @@ The current scheduler is cooperative. Preemptive context switching is deferred u
 ## Validation
 
 Run `make -C fpga clean test`. Host tests validate scheduler behavior, allocator alignment/bounds/reset, and trap dispatch. Passing host tests do not prove FPGA synthesis or hardware boot.
+
+## SparrowRV integration patch
+
+The pinned SparrowRV revision declared the machine control CSR `mcctr` and used bit 2 to advance `mtime`, but placed the `CSR_MCCTR` write case inside the optional `SM3_ACCL` preprocessor guard. With SM3 disabled, firmware could not enable the clock counter. The reproducible preparation script now moves only that case outside the guard and leaves the SM3-specific CSR guarded. Its unit test checks that the transformation is idempotent.
+
+## CI validation
+
+GitHub Actions run [#176](https://github.com/Shvvit/Bot/actions/runs/48888346019) passed:
+- GCC and Clang host suites, including UBSan;
+- ELF-to-IRAM packer and Tang Nano 20K pin/clock contract checks;
+- SparrowRV IRAM initialization and complete SoC/top-level RTL compilation;
+- firmware boot simulation, UART shell input, `led 63` and `led 0` output checks;
+- RV32 machine-mode trap-entry assembly and firmware artifact upload.
+
+This is an RTL simulation result, not a Gowin place-and-route result or a physical-board boot.
