@@ -30,6 +30,8 @@ jobs:
           submodules: recursive
       - name: Build and test kernel core
         run: make -C fpga clean test CC=${{ matrix.compiler }}
+      - name: Test ELF-to-IRAM image packer
+        run: python3 fpga/tests/test_elf_to_iram_hex.py
       - name: Rebuild with runtime undefined-behavior checks
         env:
           CC: ${{ matrix.compiler }}
@@ -38,7 +40,7 @@ jobs:
           make -C fpga test CFLAGS="-std=c11 -Wall -Wextra -Werror -pedantic -O1 -g -fsanitize=undefined -fno-sanitize-recover=all"
 
   rtl-smoke:
-    name: SparrowRV RTL and RV32 assembly
+    name: SparrowRV RTL, IRAM image and RV32 firmware
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -50,7 +52,16 @@ jobs:
           sudo apt-get install -y iverilog gcc-riscv64-unknown-elf
       - name: Prepare SparrowRV IRAM initialization
         run: python3 fpga/tools/prepare_sparrowrv_iram.py --submodule-root fpga/rtl/vendor/SparrowRV
-      - name: Compile SparrowRV SoC RTL
+      - name: Link freestanding ASTRA firmware and build IRAM image
+        run: |
+          make -C fpga clean firmware RISCV_CC=riscv64-unknown-elf-gcc
+          riscv64-unknown-elf-size fpga/build/astra.elf
+      - name: Simulate initialized SparrowRV IRAM
+        run: |
+          RTL_DIR="fpga/rtl/vendor/SparrowRV/rtl"
+          iverilog -g2012 -I "$RTL_DIR" -s tb_iram_image -o /tmp/astra-iram-test.vvp "$RTL_DIR/core/dpram.v" fpga/tests/tb_iram_image.v
+          vvp /tmp/astra-iram-test.vvp
+      - name: Compile SparrowRV SoC and Tang Nano 20K wrapper
         shell: bash
         run: |
           RTL_DIR="fpga/rtl/vendor/SparrowRV/rtl"
@@ -60,13 +71,7 @@ jobs:
       - name: Assemble SparrowRV machine-mode trap entry
         run: |
           riscv64-unknown-elf-gcc -march=rv32im_zicsr_zifencei -mabi=ilp32 -c fpga/arch/riscv/trap_entry.S -o /tmp/astra-trap-entry.o
-      - name: Link freestanding ASTRA firmware
-        run: |
-          make -C fpga clean firmware RISCV_CC=riscv64-unknown-elf-gcc
-          riscv64-unknown-elf-size fpga/build/astra.elf
-      - name: Generate Tang Nano 20K Gowin project
-        run: python3 fpga/tools/generate_gowin_project.py
-      - name: Upload ASTRA firmware and Gowin project
+      - name: Upload ASTRA firmware and IRAM image
         uses: actions/upload-artifact@v4
         with:
           name: astra-rv32-firmware
@@ -74,7 +79,5 @@ jobs:
             fpga/build/astra.elf
             fpga/build/astra.map
             fpga/build/astra-iram.hex
-            fpga/gowin/astra_tang_nano_20k.gprj
-            fpga/gowin/impl/project_process_config.json
           if-no-files-found: error
           retention-days: 14
