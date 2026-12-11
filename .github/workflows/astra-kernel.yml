@@ -96,3 +96,41 @@ jobs:
             fpga/gowin/impl/project_process_config.json
           if-no-files-found: error
           retention-days: 14
+
+  gowin-bitstream:
+    name: Open-source Gowin synthesis and bitstream
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Set up OSS CAD Suite
+        uses: YosysHQ/setup-oss-cad-suite@v4
+        with:
+          python-override: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install RV32 compiler and Apicula packer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-riscv64-unknown-elf
+          python3 -m pip install apycula
+          yosys -V
+          nextpnr-himbaechel --version
+          gowin_pack --help
+      - name: Prepare SparrowRV and build ASTRA firmware
+        run: |
+          python3 fpga/tools/prepare_sparrowrv_iram.py --submodule-root fpga/rtl/vendor/SparrowRV
+          make -C fpga clean firmware RISCV_CC=riscv64-unknown-elf-gcc
+      - name: Synthesize, place, route and pack Tang Nano 20K bitstream
+        run: bash fpga/tools/build_gowin_bitstream.sh
+      - name: Upload ASTRA Tang Nano 20K bitstream and reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-tang-nano-20k-bitstream
+          path: |
+            fpga/build/astra_tang_nano_20k.fs
+            fpga/build/astra.json
+            fpga/build/astra-pnr.json
+            fpga/build/astra-iram.hex
+          if-no-files-found: error
+          retention-days: 14
