@@ -44,6 +44,7 @@ module astra_sdram_axi_bridge #(
     localparam [3:0] ST_REF_BUSY   = 4'd9;
     localparam [3:0] ST_REF_DONE   = 4'd10;
     localparam [3:0] ST_RSP        = 4'd11;
+    localparam [3:0] ST_WR_RESP    = 4'd12;
 
     reg [3:0] state;
     reg aw_saved, w_saved;
@@ -78,8 +79,8 @@ module astra_sdram_axi_bridge #(
     wire write_start = (state == ST_IDLE) && aw_saved && w_saved;
     wire address_valid = (word_addr[31:23] == 9'h060);
 
-    assign s_axi_awready = (state == ST_IDLE) && !aw_saved;
-    assign s_axi_wready  = (state == ST_IDLE) && !w_saved;
+    assign s_axi_awready = (state == ST_WR_RESP);
+    assign s_axi_wready  = (state == ST_WR_RESP);
     assign s_axi_arready = (state == ST_IDLE) && !aw_saved && !w_saved &&
                            !s_axi_awvalid && !s_axi_wvalid && !s_axi_rvalid;
 
@@ -108,11 +109,14 @@ module astra_sdram_axi_bridge #(
             refresh_count <= 32'b0;
             refresh_pending <= 1'b0;
         end else begin
-            if (s_axi_awvalid && s_axi_awready) begin
+            // Sample VALID speculatively while READY stays low. SparrowRV's
+            // interconnect ties BVALID high, so AW/W handshakes must be delayed
+            // until the physical SDRAM write has actually completed.
+            if (state == ST_IDLE && s_axi_awvalid && !aw_saved) begin
                 awaddr_saved <= s_axi_awaddr;
                 aw_saved <= 1'b1;
             end
-            if (s_axi_wvalid && s_axi_wready) begin
+            if (state == ST_IDLE && s_axi_wvalid && !w_saved) begin
                 wdata_saved <= s_axi_wdata;
                 wstrb_saved <= s_axi_wstrb;
                 w_saved <= 1'b1;
@@ -134,11 +138,9 @@ module astra_sdram_axi_bridge #(
                         word_addr <= {awaddr_saved[31:2], 2'b00};
                         write_word <= wdata_saved;
                         write_mask <= wstrb_saved;
-                        aw_saved <= 1'b0;
-                        w_saved <= 1'b0;
                         if ((awaddr_saved[31:23] != 9'h060) ||
                             (wstrb_saved == 4'b0000)) begin
-                            state <= ST_IDLE;
+                            state <= ST_WR_RESP;
                         end else begin
                             byte_lane <= find_lane(wstrb_saved, 3'd0);
                             sdram_offset <= {awaddr_saved[22:2], 2'b00} +
@@ -173,7 +175,7 @@ module astra_sdram_axi_bridge #(
                 ST_WR_DONE: begin
                     if (!sdram_busy) begin
                         if (find_lane(write_mask, {1'b0, byte_lane} + 3'd1) == 3'd4) begin
-                            state <= ST_IDLE;
+                            state <= ST_WR_RESP;
                         end else begin
                             byte_lane <= find_lane(write_mask, {1'b0, byte_lane} + 3'd1);
                             sdram_offset <= {word_addr[22:2], 2'b00} +
@@ -237,6 +239,14 @@ module astra_sdram_axi_bridge #(
                 ST_RSP: begin
                     if (s_axi_rvalid && s_axi_rready)
                         state <= ST_IDLE;
+                end
+                ST_WR_RESP: begin
+                    if (s_axi_awvalid && s_axi_awready &&
+                        s_axi_wvalid && s_axi_wready) begin
+                        aw_saved <= 1'b0;
+                        w_saved <= 1'b0;
+                        state <= ST_IDLE;
+                    end
                 end
                 default: state <= ST_IDLE;
             endcase
