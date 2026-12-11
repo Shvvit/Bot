@@ -92,7 +92,9 @@ module tb_astra_boot;
         send_byte(8'h20);
         send_byte(8'h30);
         send_byte(8'h0d);
-        wait (led_n === 6'b111111);
+        repeat (10000) @(posedge clk_27m);
+        if (led_n !== 6'b111111)
+            $fatal(1, "led 0 did not release all six LED pins high");
 
         $display("\nASTRA UART shell + six LED simulation: PASS");
         $finish;
