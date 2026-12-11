@@ -31,7 +31,7 @@
 
 /* The Sipeed UART reference design uses the board's 27 MHz clock on package pin 4. */
 #define ASTRA_TN20K_CLOCK_HZ            UINT32_C(27000000)
-#define ASTRA_SPARROWRV_REFERENCE_HZ    UINT32_C(25000000)
+#define ASTRA_SPARROWRV_REFERENCE_HZ    UINT32_C(27000000)
 #define ASTRA_SPARROWRV_RESET_PC        UINT32_C(0x00000000)
 
 #endif
