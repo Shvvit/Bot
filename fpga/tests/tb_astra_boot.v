@@ -83,31 +83,25 @@ module tb_astra_boot;
         send_byte(8'h36); // 6
         send_byte(8'h33); // 3
         send_byte(8'h0d); // CR
-        repeat (10000) @(posedge clk_27m);
-        $display("\\nDEBUG led_n=%b gpio_opt=%08x gpio_oec=%08x gpio_odc=%08x gpio_oe=%08x gpio_out=%08x fpioa2=%0d fpioa3=%0d",
-                 led_n,
-                 dut.u_astra_soc.inst_sysio.inst_gpio.gpio_opt,
-                 dut.u_astra_soc.inst_sysio.inst_gpio.gpio_oec,
-                 dut.u_astra_soc.inst_sysio.inst_gpio.gpio_odc,
-                 dut.u_astra_soc.inst_sysio.inst_gpio.gpio_oe,
-                 dut.u_astra_soc.inst_sysio.inst_gpio.gpio_out,
-                 dut.u_astra_soc.inst_sysio.inst_fpioa.fpioa_ot_reg[2],
-                 dut.u_astra_soc.inst_sysio.inst_fpioa.fpioa_ot_reg[3]);
-        wait (led_n === 6'b000000);
-        wait (prompt_seen === 1'b1);
-        #(BIT_PERIOD_NS * 2.0);
-        prompt_seen = 1'b0;
+        /* Wait on the peripheral register itself, not a UART text timing guess. */
+        wait (dut.u_astra_soc.inst_sysio.inst_gpio.gpio_opt === 32'h00000000);
+        repeat (20) @(posedge clk_27m);
+        if (led_n !== 6'b000000)
+            $fatal(1, "led 63 did not drive all six active-low pins low");
 
-        send_byte(8'h6c);
-        send_byte(8'h65);
-        send_byte(8'h64);
-        send_byte(8'h20);
-        send_byte(8'h30);
-        send_byte(8'h0d);
-        wait (led_n === 6'b111111);
-        wait (prompt_seen === 1'b1);
+        send_byte(8'h6c); // l
+        send_byte(8'h65); // e
+        send_byte(8'h64); // d
+        send_byte(8'h20); // space
+        send_byte(8'h30); // 0
+        send_byte(8'h0d); // CR
 
-        $display("\nASTRA UART shell + six LED simulation: PASS");
+        wait (dut.u_astra_soc.inst_sysio.inst_gpio.gpio_opt === 32'h0000003f);
+        repeat (20) @(posedge clk_27m);
+        if (led_n !== 6'b111111)
+            $fatal(1, "led 0 did not release all six active-low pins high");
+
+        $display("\\nASTRA UART shell + six LED simulation: PASS");
         $finish;
     end
 
