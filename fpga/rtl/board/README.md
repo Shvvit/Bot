@@ -1,6 +1,11 @@
-# Tang Nano 20K board wrapper
+# Tang Nano 20K board integration
 
-The board wrapper connects the pinned SparrowRV SoC to the Tang Nano 20K (schematic revision 3921).
+The canonical board wrapper and constraints are:
+- fpga/rtl/astra_tang_nano_20k_top.v
+- fpga/rtl/astra_tang_nano_20k.cst
+- fpga/rtl/astra_tang_nano_20k.sdc
+
+They connect the pinned SparrowRV SoC to Tang Nano 20K schematic revision 3921.
 
 ## Verified board wiring
 
@@ -22,15 +27,14 @@ Sources:
 
 The platform IO driver configures these routes and sets GPIO outputs to push-pull. LED command bit 1 means ON; the driver translates this to a low output because the board LEDs are active-low.
 
-## Clock
+## Clock and reset
 
-The board's pin 4 is the 27 MHz oscillator input. The UART driver uses 27,000,000 Hz to calculate the 115200 baud divider. The timing constraint is 37.037 ns.
-
-Do not use the SparrowRV example's 25 MHz software constant as the physical board clock. The timer conversion factor must use the actual 27 MHz input clock too.
+SYS_CLK4 is 27 MHz. The SDC constraint is 37.037 ns, and the UART driver uses 27,000,000 Hz to calculate the 115200 baud divider. KEY1 is active-low; the top wrapper passes resetn directly to SparrowRV's hard_rst_n.
 
 ## Deliberate limitations
 
-- The SparrowRV internal JTAG debug interface is held inactive in this first wrapper; FPGA configuration still uses the board's BL616 debugger.
+- The SparrowRV internal JTAG debug interface is held inactive; FPGA configuration still uses the board's BL616 debugger.
 - External interrupts are tied inactive.
 - NorFlash control outputs are left unused.
-- This is a board-level RTL wrapper, not yet a complete Gowin project or a generated bitstream. The exact Gowin project file, boot image initialization and synthesis/P&R still need to be added and verified.
+- The board wrapper compiles in Icarus Verilog, but no Gowin bitstream or physical board boot has been verified.
+- SparrowRV IRAM still needs a generated boot/ISP initialization image before this application ELF can be executed.
