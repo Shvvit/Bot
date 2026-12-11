@@ -30,6 +30,7 @@ module tb_astra_sdram_axi_bridge;
     reg [22:0] pending_addr = 0;
     reg [3:0] delay_count = 0;
     reg operation_active = 0;
+    reg operation_is_read = 0;
     integer refreshes = 0;
     integer i;
 
@@ -50,6 +51,7 @@ module tb_astra_sdram_axi_bridge;
         if (!rst_n) begin
             sdram_busy <= 1'b0;
             operation_active <= 1'b0;
+            operation_is_read <= 1'b0;
             delay_count <= 0;
             refreshes <= 0;
             sdram_dout <= 0;
@@ -59,21 +61,24 @@ module tb_astra_sdram_axi_bridge;
                     memory[sdram_addr[10:0]] <= sdram_din;
                     pending_addr <= sdram_addr;
                     operation_active <= 1'b1;
+                    operation_is_read <= 1'b0;
                     sdram_busy <= 1'b1;
                     delay_count <= 4'd3;
                 end else if (sdram_rd) begin
                     pending_addr <= sdram_addr;
                     operation_active <= 1'b1;
+                    operation_is_read <= 1'b1;
                     sdram_busy <= 1'b1;
                     delay_count <= 4'd3;
                 end else if (sdram_refresh) begin
                     refreshes <= refreshes + 1;
                     operation_active <= 1'b1;
+                    operation_is_read <= 1'b0;
                     sdram_busy <= 1'b1;
                     delay_count <= 4'd2;
                 end
             end else if (operation_active) begin
-                if (delay_count == 4'd2 && sdram_rd) begin
+                if (delay_count == 4'd2 && operation_is_read) begin
                     sdram_dout <= memory[pending_addr[10:0]];
                     sdram_data_ready <= 1'b1;
                 end
@@ -125,8 +130,8 @@ module tb_astra_sdram_axi_bridge;
         send_aw(32'h3000_0100);
         repeat (2) @(posedge clk);
         send_w(32'h4433_2211, 4'b0101);
-        wait (dut.state == 4'd0 && !dut.aw_saved && !dut.w_saved);
-        repeat (2) @(posedge clk);
+        wait (memory[11'h102] == 8'h33);
+        repeat (8) @(posedge clk);
         if (memory[11'h100] !== 8'h11 || memory[11'h102] !== 8'h33)
             $fatal(1, "write/strobe test failed: %02x %02x", memory[11'h100], memory[11'h102]);
         if (memory[11'h101] !== 8'h00 || memory[11'h103] !== 8'h00)
