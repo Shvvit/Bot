@@ -1,0 +1,51 @@
+#include "astra/shell.h"
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+static char output[512];
+static size_t output_length;
+static uint32_t last_led_mask = 0xffffffffu;
+static void capture_write(const char *data, uint32_t length)
+{
+    uint32_t i;
+    for (i = 0u; i < length && output_length < sizeof(output) - 1u; ++i)
+        output[output_length++] = data[i];
+    output[output_length] = '\0';
+}
+static void capture_leds(uint32_t mask) { last_led_mask = mask; }
+static void clear_output(void) { output_length = 0u; output[0] = '\0'; }
+int main(void)
+{
+    astra_kernel_t kernel;
+    astra_arena_t arena;
+    astra_shell_t shell;
+    astra_console_ops_t ops = {capture_write, capture_leds};
+    unsigned char memory[64];
+    astra_kernel_init(&kernel, &ops);
+    kernel.ticks = 123u;
+    kernel.task_count = 2u;
+    assert(astra_arena_init(&arena, memory, sizeof(memory)) == 0);
+    assert(astra_arena_alloc(&arena, 8u, 8u) != 0);
+    astra_shell_init(&shell, &kernel, &arena);
+
+    assert(astra_shell_execute(&shell, "version", 7u) == 0);
+    assert(strstr(output, "ASTRA-OS kernel 0.2") != 0);
+    clear_output();
+    assert(astra_shell_execute(&shell, "status", 6u) == 0);
+    assert(strstr(output, "ticks=123 tasks=2") != 0);
+    clear_output();
+    assert(astra_shell_execute(&shell, "memory", 6u) == 0);
+    assert(strstr(output, "arena_free=") != 0);
+    clear_output();
+    assert(astra_shell_execute(&shell, "led 63", 6u) == 0);
+    assert(last_led_mask == 63u);
+    clear_output();
+    assert(astra_shell_execute(&shell, "led 64", 6u) == -1);
+    assert(last_led_mask == 63u);
+    clear_output();
+    assert(astra_shell_execute(&shell, "reboot", 6u) == -1);
+    assert(strstr(output, "unknown command") != 0);
+    assert(astra_shell_execute(&shell, 0, 0u) == -1);
+    puts("ASTRA shell tests: PASS");
+    return 0;
+}
