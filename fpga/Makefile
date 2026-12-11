@@ -36,7 +36,7 @@ build/astra.elf: arch/riscv/start.s arch/riscv/trap_entry.S linker/sparrowrv.ld 
 	$(RISCV_CC) $(RISCV_FLAGS) -nostdlib -Wl,-T,linker/sparrowrv.ld -Wl,--gc-sections -Wl,-Map,build/astra.map \
 		arch/riscv/start.s arch/riscv/trap_entry.S \
 		kernel/kernel.c kernel/memory.c kernel/trap.c kernel/shell.c \
-		platform/sparrowrv/uart.c platform/sparrowrv/boot.c \
+		platform/sparrowrv/uart.c platform/sparrowrv/io.c platform/sparrowrv/boot.c \
 		-lgcc -o $@
 
 clean:
