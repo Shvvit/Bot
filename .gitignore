@@ -1,0 +1,7 @@
+# Local host and firmware build products
+fpga/build/
+bsp/obj/
+*.vvp
+*.o
+*.elf
+*.map
