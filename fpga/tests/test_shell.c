@@ -31,10 +31,16 @@ int main(void)
     assert(astra_shell_execute(&shell, "version", 7u) == 0);
     assert(strstr(output, "ASTRA-OS kernel 0.2") != 0);
     clear_output();
+    assert(astra_shell_execute(&shell, "info", 4u) == 0);
+    assert(strstr(output, "Tang Nano 20K") != 0);
+    clear_output();
     assert(astra_shell_execute(&shell, "status", 6u) == 0);
     assert(strstr(output, "ticks=123 tasks=2") != 0);
     clear_output();
     assert(astra_shell_execute(&shell, "memory", 6u) == 0);
+    assert(strstr(output, "arena_free=") != 0);
+    clear_output();
+    assert(astra_shell_execute(&shell, "mem", 3u) == 0);
     assert(strstr(output, "arena_free=") != 0);
     clear_output();
     assert(astra_shell_execute(&shell, "led 63", 6u) == 0);
