@@ -138,6 +138,7 @@ jobs:
       - name: Prepare SparrowRV and build ASTRA firmware
         run: |
           python3 fpga/tools/prepare_sparrowrv_iram.py --submodule-root fpga/rtl/vendor/SparrowRV
+          python3 fpga/tools/prepare_sparrowrv_sdram.py --submodule-root fpga/rtl/vendor/SparrowRV
           make -C fpga clean firmware RISCV_CC=riscv64-unknown-elf-gcc
       - name: Synthesize, place, route and pack Tang Nano 20K bitstream
         run: bash fpga/tools/build_gowin_bitstream.sh
