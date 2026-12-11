@@ -17,7 +17,7 @@
 
 The firmware target produces a freestanding RV32 application ELF and linker map. The ELF is linked for the SparrowRV reference memory map, with application IRAM beginning at 0x00002000 and data SRAM at 0x10000000.
 
-This is not yet a bitstream or a complete bootable board image. SparrowRV's IRAM RTL expects a generated initialization image with its boot/ISP area. ASTRA still needs to generate that image, assemble the Gowin project, synthesize/place-and-route, and test the physical board.
+CI now generates a complete 32 KiB readmemh image: word 0 is a direct JAL reset vector to the application entry at 0x2000, and the ELF load segments are placed at their physical load addresses. A reproducible patch enables readmemh initialization in SparrowRV's inferred block RAM. This bypasses the upstream boot/ISP ROM for the first ASTRA bring-up; it is a direct-start image, not a general bootloader. Gowin synthesis must still confirm block-RAM inference and initialization before a bitstream can be trusted.
 
 ## Trap and scheduler boundaries
 
