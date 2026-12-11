@@ -41,17 +41,17 @@ def main() -> int:
             f"{signal} must remain assigned to package pin {pin}",
         )
 
-    require(r"create_clock .*?-period 37\\.037 .*clk_27m", SDC,
+    require(r"create_clock .*?-period 37\.037 .*clk_27m", SDC,
             "Timing constraint must describe the 27 MHz board clock")
-    require(r"ASTRA_TN20K_CLOCK_HZ\\s+UINT32_C\\(27000000\\)", MAP,
+    require(r"ASTRA_TN20K_CLOCK_HZ\s+UINT32_C\(27000000\)", MAP,
             "Firmware clock must match the 27 MHz board clock")
-    require(r"astra_uart0_init\\(ASTRA_TN20K_CLOCK_HZ,\\s*115200u\\)", BOOT,
+    require(r"astra_uart0_init\(ASTRA_TN20K_CLOCK_HZ,\s*115200u\)", BOOT,
             "Boot must configure UART using the board clock")
-    require(r"registers\\[ASTRA_UART_REG_BAUD\\] == 234u", UART_TEST,
+    require(r"registers\[ASTRA_UART_REG_BAUD\] == 234u", UART_TEST,
             "UART divider test must expect 27 MHz / 115200")
-    require(r"input\\s+wire\\s+clk_27m", TOP, "Top-level clock port changed")
-    require(r"input\\s+wire\\s+resetn", TOP, "Top-level reset port changed")
-    require(r"inout\\s+wire\\s+\\[31:0\\]\\s+fpioa", TOP,
+    require(r"input\s+wire\s+clk_27m", TOP, "Top-level clock port changed")
+    require(r"input\s+wire\s+resetn", TOP, "Top-level reset port changed")
+    require(r"inout\s+wire\s+\[31:0\]\s+fpioa", TOP,
             "Top-level FPIOA bus changed")
 
     print("ASTRA Tang Nano 20K board contract: PASS")
