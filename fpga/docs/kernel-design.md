@@ -10,6 +10,7 @@
 - Interactive UART shell: help, version, status, task diagnostics, arena memory usage and LED control.
 - Bounded UART0 driver, FPIOA UART routing and active-low GPIO LED driver.
 - Tang Nano 20K board wrapper, pin constraints and 27 MHz timing constraint.
+- HDMI/DVI bring-up path for 640×480 colour bars using a second PLL, TMDS 8b/10b encoding, OSER10 and TLVDS output buffers; physical monitor validation is pending.
 - Full-SoC RTL simulation of the CPU-issued UART sdram diagnostic against a behavioral SDRAM pin model, including seven locations across banks/rows and the final 8 MiB word.
 - Host tests with strict GCC/Clang warnings and undefined-behavior sanitizer.
 - SparrowRV RTL/board-wrapper compile, RV32 assembly and freestanding ELF link in GitHub Actions.
@@ -51,4 +52,4 @@ SparrowRV is pinned as a Git submodule. The reference memory map is documented i
 4. Record board revision, programmer version, source commit, bitstream hash and serial test output.
 5. Tag ASTRA-OS 1.0 only after every mandatory item in release-1.0-checklist.md has physical evidence.
 
-Preemptive timer interrupts, persistent filesystem, HDMI graphical output and bot-link networking remain future work beyond this 2.0 preview.
+Preemptive timer interrupts, HDMI text/desktop rendering, persistent filesystem and bot-link networking remain future work beyond this 2.0 preview.
