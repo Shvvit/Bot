@@ -36,7 +36,7 @@ int main(void)
     astra_shell_init(&shell, &kernel, &arena);
 
     assert(astra_shell_execute(&shell, "  version  ", 11u) == 0);
-    assert(strstr(output, "ASTRA-OS kernel 0.2") != 0);
+    assert(strstr(output, "ASTRA-OS 2.0-dev") != 0);
     clear_output();
     assert(astra_shell_execute(&shell, "info", 4u) == 0);
     assert(strstr(output, "Tang Nano 20K") != 0);
@@ -95,7 +95,8 @@ int main(void)
     assert(strstr(output, "usage:") != 0);
     clear_output();
     assert(astra_shell_execute(&shell, "help", 4u) == 0);
-    assert(strstr(output, "tasks") != 0);\n    assert(strstr(output, "dashboard") != 0);
+    assert(strstr(output, "tasks") != 0);
+    assert(strstr(output, "dashboard") != 0);
     clear_output();
     assert(astra_shell_execute(&shell, "help extra", 10u) == -1);
     assert(strstr(output, "usage:") != 0);
