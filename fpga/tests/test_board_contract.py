@@ -55,9 +55,9 @@ def main() -> int:
     hdmi_rtl = (ROOT / "fpga/rtl/video/astra_hdmi_video.v").read_text(encoding="utf-8")
     require(r"TLVDS_OBUF", video_rtl,
             "Tang Nano 20K HDMI must use Gowin TLVDS output buffers")
-    require(r"FBDIV_SEL\\(13\\)", hdmi_rtl,
+    require(r"FBDIV_SEL\(13\)", hdmi_rtl,
             "HDMI PLL must use the validated 126 MHz serial clock setup")
-    require(r"astra_hdmi_video\\s+u_hdmi_video", TOP,
+    require(r"astra_hdmi_video\s+u_hdmi_video", TOP,
             "Top-level must instantiate the HDMI video pipeline")
 
     require(r"create_clock .*?-period 37\.037 .*clk_27m", SDC,
