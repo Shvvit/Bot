@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 module tb_astra_hdmi_desktop;
     reg [10:0] x = 0;
-    reg [9:0] y = 0;
+    reg [9:0] y = 10'd120;
     wire [7:0] red, green, blue;
     astra_hdmi_desktop dut(.x(x),.y(y),.red(red),.green(green),.blue(blue));
 
