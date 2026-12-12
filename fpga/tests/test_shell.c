@@ -15,6 +15,7 @@ static void capture_write(const char *data, uint32_t length)
 }
 static void capture_leds(uint32_t mask) { last_led_mask = mask; }
 static int capture_sdram(void) { return sdram_result; }
+static void noop_task(void *context) { (void)context; }
 static void clear_output(void) { output_length = 0u; output[0] = '\0'; }
 int main(void)
 {
@@ -25,7 +26,11 @@ int main(void)
     unsigned char memory[64];
     astra_kernel_init(&kernel, &ops);
     kernel.ticks = 123u;
-    kernel.task_count = 2u;
+    assert(astra_task_create(&kernel, "heartbeat", noop_task, 0) == 0);
+    assert(astra_task_create(&kernel, "uart-shell", noop_task, 0) == 1);
+    kernel.tasks[0].runs = 17u;
+    kernel.tasks[1].runs = 4u;
+    astra_task_set_state(&kernel, 1u, ASTRA_TASK_BLOCKED);
     assert(astra_arena_init(&arena, memory, sizeof(memory)) == 0);
     assert(astra_arena_alloc(&arena, 8u, 8u) != 0);
     astra_shell_init(&shell, &kernel, &arena);
@@ -39,11 +44,21 @@ int main(void)
     assert(astra_shell_execute(&shell, "status", 6u) == 0);
     assert(strstr(output, "ticks=123 tasks=2") != 0);
     clear_output();
+    assert(astra_shell_execute(&shell, "tasks", 5u) == 0);
+    assert(strstr(output, "0: heartbeat READY runs=17") != 0);
+    assert(strstr(output, "1: uart-shell BLOCKED runs=4") != 0);
+    clear_output();
+    assert(astra_shell_execute(&shell, "tasks extra", 11u) == -1);
+    assert(strstr(output, "usage:") != 0);
+    clear_output();
     assert(astra_shell_execute(&shell, "memory", 6u) == 0);
-    assert(strstr(output, "arena_free=") != 0);
+    assert(strstr(output, "arena_used=8") != 0);
+    assert(strstr(output, "arena_free=56") != 0);
+    assert(strstr(output, "arena_total=64") != 0);
     clear_output();
     assert(astra_shell_execute(&shell, "mem", 3u) == 0);
-    assert(strstr(output, "arena_free=") != 0);
+    assert(strstr(output, "arena_used=8") != 0);
+    clear_output();
     clear_output();
     sdram_result = 0;
     assert(astra_shell_execute(&shell, "sdram", 5u) == 0);
@@ -67,9 +82,11 @@ int main(void)
     assert(last_led_mask == ASTRA_LED_AUTO_SENTINEL);
     assert(strstr(output, "usage:") != 0);
     clear_output();
+    assert(astra_shell_execute(&shell, "help", 4u) == 0);
+    assert(strstr(output, "tasks") != 0);
+    clear_output();
     assert(astra_shell_execute(&shell, "help extra", 10u) == -1);
     assert(strstr(output, "usage:") != 0);
-    clear_output();
     clear_output();
     assert(astra_shell_execute(&shell, "reboot", 6u) == -1);
     assert(strstr(output, "unknown command") != 0);
