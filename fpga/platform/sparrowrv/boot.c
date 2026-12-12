@@ -168,9 +168,9 @@ void astra_boot_main(void)
     if (astra_task_create(&kernel, "shell", astra_shell_task, 0) < 0)
         astra_halt();
 
-    UART_TEXT("\r\nASTRA FPGA OS 0.2\r\n");
+    UART_TEXT("\r\nASTRA FPGA OS 2.0-dev\r\n");
     UART_TEXT("SparrowRV / RV32IMZicsr\r\n");
-    UART_TEXT("Type help for commands.\r\n");
+    UART_TEXT("Type dashboard or apps to begin.\r\n");
     UART_TEXT("astra> ");
 
     for (;;) {
