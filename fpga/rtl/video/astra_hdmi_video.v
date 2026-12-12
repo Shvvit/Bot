@@ -32,7 +32,7 @@ module astra_hdmi_video (
     CLKDIV #(.DIV_MODE("5")) u_hdmi_pixel_divider (
         .HCLKIN(serial_clock),
         .RESETN(pll_locked),
-        .CALIB(1'b0),
+        .CALIB(1'b1),
         .CLKOUT(pixel_clock)
     );
 
@@ -126,11 +126,11 @@ endmodule
 module rPLL #(
     parameter FCLKIN = "27",
     parameter DYN_IDIV_SEL = "false",
-    parameter IDIV_SEL = 2,
+    parameter IDIV_SEL = 3,
     parameter DYN_FBDIV_SEL = "false",
-    parameter FBDIV_SEL = 13,
+    parameter FBDIV_SEL = 54,
     parameter DYN_ODIV_SEL = "false",
-    parameter ODIV_SEL = 4,
+    parameter ODIV_SEL = 2,
     parameter DEVICE = "GW2AR-18C"
 ) (
     output CLKOUT, output CLKOUTP, output CLKOUTD, output CLKOUTD3,
