@@ -52,10 +52,13 @@ int main(void)
     assert(strstr(output, "usage:") != 0);
     clear_output();
     assert(astra_shell_execute(&shell, "memory", 6u) == 0);
-    assert(strstr(output, "arena_free=") != 0);
+    assert(strstr(output, "arena_used=8") != 0);
+    assert(strstr(output, "arena_free=56") != 0);
+    assert(strstr(output, "arena_total=64") != 0);
     clear_output();
     assert(astra_shell_execute(&shell, "mem", 3u) == 0);
-    assert(strstr(output, "arena_free=") != 0);
+    assert(strstr(output, "arena_used=8") != 0);
+    clear_output();
     clear_output();
     sdram_result = 0;
     assert(astra_shell_execute(&shell, "sdram", 5u) == 0);
