@@ -34,6 +34,11 @@ static void astra_halt(void)
     }
 }
 
+static int astra_time_reached(uint32_t now, uint32_t deadline)
+{
+    return (uint32_t)(now - deadline) < 0x80000000u;
+}
+
 static uint32_t astra_read_mtime(void)
 {
     uint32_t value;
@@ -87,8 +92,29 @@ static void astra_shell_task(void *context)
     static size_t input_length;
     static int previous_was_cr;
     static int input_overflow;
+    static int monitor_mode;
+    static uint32_t next_monitor_refresh;
     uint8_t ch;
     (void)context;
+
+    if (monitor_mode != 0) {
+        uint32_t now = astra_read_mtime();
+        if (astra_uart0_try_getc(&ch) && (ch == 'q' || ch == 'Q')) {
+            static const char stopped[] = "\r\nLive monitor stopped.\r\nastra> ";
+            monitor_mode = 0;
+            astra_console_write(stopped, (uint32_t)(sizeof(stopped) - 1u));
+            return;
+        }
+        if (monitor_mode != 0 && astra_time_reached(now, next_monitor_refresh)) {
+            static const char clear[] = "\033[2J\033[H";
+            static const char hint[] = "\r\nPress q to return to the console.\r\n";
+            astra_console_write(clear, (uint32_t)(sizeof(clear) - 1u));
+            (void)astra_shell_execute(&shell, "dashboard", 9u);
+            astra_console_write(hint, (uint32_t)(sizeof(hint) - 1u));
+            next_monitor_refresh = now + ASTRA_TN20K_CLOCK_HZ;
+        }
+        return;
+    }
 
     if (!astra_uart0_try_getc(&ch)) return;
     if (ch == '\n' && previous_was_cr) {
@@ -102,12 +128,19 @@ static void astra_shell_task(void *context)
         astra_console_write(newline, (uint32_t)(sizeof(newline) - 1u));
         if (input_overflow != 0) {
             UART_TEXT("error: input too long; command discarded\r\n");
+        } else if (input_length == 5u && input_line[0] == 'w' &&
+                   input_line[1] == 'a' && input_line[2] == 't' &&
+                   input_line[3] == 'c' && input_line[4] == 'h') {
+            static const char started[] = "\r\nStarting live monitor; press q to return.\r\n";
+            monitor_mode = 1;
+            next_monitor_refresh = astra_read_mtime();
+            astra_console_write(started, (uint32_t)(sizeof(started) - 1u));
         } else if (input_length != 0u) {
             (void)astra_shell_execute(&shell, input_line, input_length);
         }
         input_length = 0u;
         input_overflow = 0;
-        astra_console_write("astra> ", 7u);
+        if (monitor_mode == 0) astra_console_write("astra> ", 7u);
         return;
     }
 
