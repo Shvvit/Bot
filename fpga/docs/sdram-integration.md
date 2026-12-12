@@ -32,7 +32,7 @@ The bridge at `fpga/rtl/memory/astra_sdram_axi_bridge.v` is connected to slave 3
 
 The bridge services pending refreshes on a 400-cycle interval at 27 MHz (about 14.8 us), serializes enabled write bytes, and assembles four byte reads. Its current regression test uses a behavioral byte-controller model; it does not yet model SDRAM electrical timing or prove physical memory operation.
 
-The bridge regression and standalone controller tests pass in CI. The top-level exports the dedicated SDRAM pins and uses a PLL-generated 180-degree phase-shifted clock. The PLL is configured for IDIV=2, FBDIV=2, ODIV=32: 9 MHz PFD, 864 MHz VCO, and 27 MHz system/SDRAM clock. Do not change the kernel linker script or claim the 8 MiB is physically validated until integrated synthesis/place-and-route, timing review, a full SDRAM behavioral model, and a physical board memory test pass.
+The standalone bridge regression, controller pin-level regression, and full-SoC CPU-to-SDRAM regression pass in CI. The full-SoC test boots the real SparrowRV core, accepts the UART sdram command, writes seven distinct patterns through the CPU load/store path and AXI interconnect, and verifies them on readback through the behavioral SDRAM model. The top-level exports the dedicated SDRAM pins and uses a PLL-generated 180-degree phase-shifted clock. The PLL is configured for IDIV=2, FBDIV=2, ODIV=32: 9 MHz PFD, 864 MHz VCO, and 27 MHz system/SDRAM clock. This proves digital integration in simulation only. Do not move the kernel heap into SDRAM or claim physical 8 MiB reliability until the packaged bitstream is programmed on the actual board and the UART sdram diagnostic passes there; the SDRAM output timing and board-level margins also require review.
 
 ## Firmware diagnostic
 
@@ -44,9 +44,10 @@ The UART shell command `sdram` performs a destructive seven-word self-test at re
 - [x] Vendored the Apache-2.0 reference controller with attribution and license.
 - [x] Added CI simulation for initialization and explicit refresh commands.
 - [x] Added a standalone AXI-to-SDRAM bridge and regression coverage for split AW/W arrival, byte strobes, 32-bit read assembly, out-of-range accesses, and periodic refresh (CI result pending).
-- [ ] Verify the bridge regression in GitHub Actions.
-- [ ] Generate and verify the PLL's 180-degree phase-shifted clock in the ASTRA Gowin build.
+- [x] Verify the standalone AXI bridge regression in GitHub Actions.
+- [x] Include the PLL's 180-degree phase-shifted clock in the Gowin build; review physical SDRAM timing margins on the board remains open.
 - [x] Integrate the bridge into SparrowRV slave 3 and connect the board SDRAM pins through a reproducible patch and PLL wrapper.
 - [x] Add a behavioral SDRAM pin model and controller-level byte read/write regression.
-- [ ] Add a full SparrowRV CPU-to-AXI-to-physical-SDRAM read/write regression. The standalone AXI bridge, SDRAM controller and pin model are now covered together in CI.
-- [ ] Add memory-test firmware and physical board validation.
+- [x] Add a full SparrowRV CPU-to-AXI-to-SDRAM behavioral-model read/write regression in the boot simulation.
+- [x] Add the UART sdram firmware diagnostic and verify it through the CPU in full-SoC simulation.
+- [ ] Program a physical Tang Nano 20K and run sdram over its UART; confirm all seven locations pass.

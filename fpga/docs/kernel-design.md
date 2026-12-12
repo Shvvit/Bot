@@ -10,6 +10,7 @@
 - Interactive UART shell: help, version, status, memory and led.
 - Bounded UART0 driver, FPIOA UART routing and active-low GPIO LED driver.
 - Tang Nano 20K board wrapper, pin constraints and 27 MHz timing constraint.
+- Full-SoC RTL simulation of the CPU-issued UART sdram diagnostic against a behavioral SDRAM pin model, including seven locations across banks/rows and the final 8 MiB word.
 - Host tests with strict GCC/Clang warnings and undefined-behavior sanitizer.
 - SparrowRV RTL/board-wrapper compile, RV32 assembly and freestanding ELF link in GitHub Actions.
 
@@ -39,5 +40,6 @@ SparrowRV is pinned as a Git submodule. The reference memory map is documented i
 2. Create the complete Gowin project, then synthesize and place-and-route against the 27 MHz board timing constraint.
 3. Simulate reset, UART TX/RX, GPIO LED mapping and shell input.
 4. Program the board and verify the boot banner, interactive shell and six LEDs physically.
-5. Add a RAM self-test and at least two bounded scheduler tasks.
-6. Only then add timer preemption, microSD storage and bot-link protocol.
+5. Run the existing seven-location sdram diagnostic on the physical board and review SDRAM timing margins.
+6. Complete release packaging, versioning and reproducible artifact checks.
+7. Only then add timer preemption, microSD storage and bot-link protocol.

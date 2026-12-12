@@ -37,3 +37,7 @@ GitHub Actions run [#176](https://github.com/Shvvit/Bot/actions/runs/48888346019
 - RV32 machine-mode trap-entry assembly and firmware artifact upload.
 
 This is an RTL simulation result, not a Gowin place-and-route result or a physical-board boot.
+
+## External SDRAM diagnostic
+
+The UART shell's sdram command now runs from the real SparrowRV CPU in the full-SoC boot test. It writes and reads seven distinct patterns through the CPU load/store path, AXI slave 3, the byte-serializing bridge, the SDRAM controller and a behavioral SDRAM pin model. CI checks the UART PASS response. This establishes digital integration, not physical board reliability; the same command must pass on the programmed Tang Nano 20K before SDRAM can be promoted to general kernel memory.
