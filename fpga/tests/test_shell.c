@@ -2,7 +2,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
-static char output[512];
+static char output[2048];
 static size_t output_length;
 static uint32_t last_led_mask = 0xffffffffu;
 static int sdram_result;
