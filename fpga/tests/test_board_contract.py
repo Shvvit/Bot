@@ -64,6 +64,10 @@ def main() -> int:
             "HDMI PLL feedback divider must match Sipeed reference")
     require(r"ODIV_SEL\(2\)", hdmi_rtl,
             "HDMI PLL output divider must match Sipeed reference")
+    require(r'DYN_DA_EN\("true"\)', hdmi_rtl,
+            "HDMI PLL dynamic duty adjustment must match Sipeed reference")
+    require(r'DUTYDA_SEL\("1000"\)', hdmi_rtl,
+            "HDMI PLL duty cycle must match Sipeed reference")
     require(r"DIV_MODE\(\"5\"\)", hdmi_rtl,
             "HDMI pixel clock must divide serial clock by five")
     require(r"11'd1649", hdmi_rtl,
