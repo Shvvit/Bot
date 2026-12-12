@@ -394,6 +394,6 @@ int astra_shell_execute(astra_shell_t *shell, const char *line, size_t length)
     shell_text(shell, "unknown command; try help\n");
     return -1;
 usage:
-    shell_text(shell, "usage: help | dashboard | apps | calc | ls | write | cat | rm | info | version | status | tasks | mem | led | sdram\n");
+    shell_text(shell, "usage: help | dashboard | monitor | watch | clear | apps | calc | ls | write | cat | rm | info | version | status | tasks | mem | led | sdram\n");
     return -1;
 }
