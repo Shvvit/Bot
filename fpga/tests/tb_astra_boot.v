@@ -166,7 +166,7 @@ module tb_astra_boot;
         wait (prompt_seen === 1'b1);
         #(BIT_PERIOD_NS * 2.0);
         prompt_seen = 1'b0;
-        for (i = 0; i < 70; i = i + 1)
+        for (i = 0; i < 140; i = i + 1)
             send_byte(8'h78); // x
         send_byte(8'h0d); // CR
         wait (prompt_seen === 1'b1);
