@@ -154,6 +154,7 @@ jobs:
             fpga/build/astra_tang_nano_20k.fs
             fpga/build/astra.json
             fpga/build/astra-pnr.json
+            fpga/build/astra-pnr.log
             fpga/build/astra-iram.hex
           if-no-files-found: error
           retention-days: 14

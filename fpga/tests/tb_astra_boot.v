@@ -5,7 +5,7 @@ module tb_astra_boot;
     reg clk_27m = 1'b0;
     reg resetn = 1'b0;
     reg uart_rx_drive = 1'b1;
-    tri [31:0] fpioa;
+    tri [7:0] fpioa;
     wire uart_tx = fpioa[0];
     wire [5:0] led_n = fpioa[7:2];
 

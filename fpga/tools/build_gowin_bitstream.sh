@@ -36,7 +36,9 @@ nextpnr-himbaechel \
     --device GW2AR-LV18QN88C8/I7 \
     --vopt family=GW2A-18C \
     --vopt cst=../rtl/astra_tang_nano_20k.cst \
-    --freq 27
+    --freq 27 2>&1 | tee ../build/astra-pnr.log
+
+python3 ../tools/check_gowin_resources.py ../build/astra-pnr.json ../build/astra-pnr.log
 
 gowin_pack -d GW2A-18C -o ../build/astra_tang_nano_20k.fs ../build/astra-pnr.json
 
