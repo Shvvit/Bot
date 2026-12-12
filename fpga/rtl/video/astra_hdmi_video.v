@@ -67,30 +67,10 @@ module astra_hdmi_video (
     wire hsync = (x >= 11'd1390) && (x < 11'd1430);
     wire vsync = (y >= 10'd725) && (y < 10'd730);
 
-    // Eight standard colour bars, ordered white through black, 160 pixels each.
-    reg [7:0] red;
-    reg [7:0] green;
-    reg [7:0] blue;
-    always @* begin
-        red = 8'h00;
-        green = 8'h00;
-        blue = 8'h00;
-        if (x < 11'd160) begin
-            red = 8'hff; green = 8'hff; blue = 8'hff;
-        end else if (x < 11'd320) begin
-            red = 8'hff; green = 8'hff;
-        end else if (x < 11'd480) begin
-            green = 8'hff; blue = 8'hff;
-        end else if (x < 11'd640) begin
-            green = 8'hff;
-        end else if (x < 11'd800) begin
-            red = 8'hff; blue = 8'hff;
-        end else if (x < 11'd960) begin
-            red = 8'hff;
-        end else if (x < 11'd1120) begin
-            blue = 8'hff;
-        end
-    end
+        // Render the ASTRA 2.0 dashboard directly from pixel coordinates.
+    astra_hdmi_desktop u_desktop (
+        .x(x), .y(y), .red(red), .green(green), .blue(blue)
+    );
 
     astra_dvi_tx u_dvi_tx (
         .pixel_clock(pixel_clock),
