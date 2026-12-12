@@ -8,13 +8,16 @@
 - SparrowRV trap-entry assembly that saves all integer registers and mepc/mcause/mtval.
 - Startup assembly, application linker script and minimal freestanding C runtime.
 - Interactive UART shell: help, version, status, task diagnostics, arena memory usage and LED control.
-- ASTRA 2.0 preview console dashboard (`dashboard` / `monitor`) with runtime counters and heap usage.
-- `apps` toolbox index for the built-in system tools. (These are shell tools, not independent executable processes.)
 - Bounded UART0 driver, FPIOA UART routing and active-low GPIO LED driver.
 - Tang Nano 20K board wrapper, pin constraints and 27 MHz timing constraint.
 - Full-SoC RTL simulation of the CPU-issued UART sdram diagnostic against a behavioral SDRAM pin model, including seven locations across banks/rows and the final 8 MiB word.
 - Host tests with strict GCC/Clang warnings and undefined-behavior sanitizer.
 - SparrowRV RTL/board-wrapper compile, RV32 assembly and freestanding ELF link in GitHub Actions.
+
+## Added in the ASTRA-OS 2.0 preview branch (validation pending)
+
+- UART dashboard (`dashboard` / `monitor`) with runtime counters and heap usage.
+- `apps` toolbox index for existing shell tools; these are commands, not independent executable processes.
 
 ## What the current build proves
 
