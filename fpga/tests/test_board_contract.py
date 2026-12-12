@@ -42,15 +42,15 @@ def main() -> int:
             f"{signal} must remain assigned to package pin {pin}",
         )
 
-    hdmi_pairs = {
-        "tmds_clock_p": "33,34",
-        "tmds_data_p[0]": "35,36",
-        "tmds_data_p[1]": "37,38",
-        "tmds_data_p[2]": "39,40",
+    hdmi_pins = {
+        "tmds_clock_p": 33, "tmds_clock_n": 34,
+        "tmds_data_p[0]": 35, "tmds_data_n[0]": 36,
+        "tmds_data_p[1]": 37, "tmds_data_n[1]": 38,
+        "tmds_data_p[2]": 39, "tmds_data_n[2]": 40,
     }
-    for signal, pins in hdmi_pairs.items():
-        require(rf'IO_LOC "{re.escape(signal)}" {re.escape(pins)};', CST,
-                f"HDMI differential signal {signal} must remain on package pins {pins}")
+    for signal, pin in hdmi_pins.items():
+        require(rf'IO_LOC "{re.escape(signal)}" {pin};', CST,
+                f"HDMI signal {signal} must remain on package pin {pin}")
     if "output wire tmds_clock_n" not in TOP:
         raise AssertionError("Complementary HDMI clock output is missing from the board wrapper")
     if "output wire [2:0] tmds_data_n" not in TOP:
