@@ -77,10 +77,12 @@ int astra_shell_execute(astra_shell_t *shell, const char *line, size_t length)
 
     if (shell_equal(line, command_start, command_end, "help")) {
         if (pos != length) goto usage;
+        shell_text(shell, "help info version status mem memory");
         if (shell->kernel->console.set_leds != 0)
-            shell_text(shell, "help info version status mem memory led <0..63|auto>\n");
-        else
-            shell_text(shell, "help info version status mem memory\n");
+            shell_text(shell, " led <0..63|auto>");
+        if (shell->kernel->console.sdram_selftest != 0)
+            shell_text(shell, " sdram");
+        shell_text(shell, "\n");
         return 0;
     }
     if (shell_equal(line, command_start, command_end, "version")) {
@@ -110,6 +112,20 @@ int astra_shell_execute(astra_shell_t *shell, const char *line, size_t length)
         shell_text(shell, " bytes\n");
         return 0;
     }
+    if (shell_equal(line, command_start, command_end, "sdram")) {
+        int result;
+        if (pos != length || shell->kernel->console.sdram_selftest == 0)
+            goto usage;
+        result = shell->kernel->console.sdram_selftest();
+        if (result == 0) {
+            shell_text(shell, "SDRAM self-test PASS (7 locations)\n");
+            return 0;
+        }
+        shell_text(shell, "SDRAM self-test FAIL at location ");
+        shell_u32(shell, (uint32_t)result);
+        shell_text(shell, "\n");
+        return -1;
+    }
     if (shell_equal(line, command_start, command_end, "led")) {
         if (shell->kernel->console.set_leds == 0) goto usage;
         if (shell_equal(line, pos, length, "auto")) {
@@ -126,6 +142,6 @@ int astra_shell_execute(astra_shell_t *shell, const char *line, size_t length)
     shell_text(shell, "unknown command; try help\n");
     return -1;
 usage:
-    shell_text(shell, "usage: help | info | version | status | mem | memory | led <0..63|auto>\n");
+    shell_text(shell, "usage: help | info | version | status | mem | memory | led <0..63|auto> | sdram\n");
     return -1;
 }

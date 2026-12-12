@@ -5,6 +5,7 @@
 #include "astra/platform/uart.h"
 #include "astra/platform/io.h"
 #include "astra/platform/sparrowrv_map.h"
+#include "astra/platform/sdram.h"
 #include <stddef.h>
 #include <stdint.h>
 
@@ -135,6 +136,7 @@ void astra_boot_main(void)
 
     console.write = astra_console_write;
     console.set_leds = astra_console_set_leds;
+    console.sdram_selftest = astra_sparrowrv_sdram_selftest;
     astra_kernel_init(&kernel, &console);
 
     if (astra_arena_init(&arena, __heap_start,

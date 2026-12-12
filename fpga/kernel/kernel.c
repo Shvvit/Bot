@@ -29,6 +29,7 @@ void astra_kernel_init(astra_kernel_t *kernel, const astra_console_ops_t *ops)
     else {
         kernel->console.write = 0;
         kernel->console.set_leds = 0;
+        kernel->console.sdram_selftest = 0;
     }
     for (i = 0u; i < ASTRA_MAX_TASKS; ++i) {
         kernel->tasks[i].name[0] = '\0';

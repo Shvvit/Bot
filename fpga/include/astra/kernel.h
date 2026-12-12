@@ -26,6 +26,7 @@ typedef struct {
 typedef struct {
     void (*write)(const char *data, uint32_t length);
     void (*set_leds)(uint32_t mask);
+    int (*sdram_selftest)(void);
 } astra_console_ops_t;
 
 typedef struct {
