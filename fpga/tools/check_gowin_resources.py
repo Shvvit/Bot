@@ -44,8 +44,9 @@ def main() -> int:
         raise SystemExit(f"LUT budget exceeded: {lut_cells} (limit 18000)")
     if pll_count != 2:
         raise SystemExit(f"expected two Gowin rPLLs (system + HDMI), found {pll_count}")
+
     pixel_matches = re.findall(
-        r"Max frequency for clock\\s+'u_hdmi_video\\.pixel_clock':\\s*([0-9]+(?:\\.[0-9]+)?) MHz",
+        r"Max frequency for clock\s+'u_hdmi_video\.pixel_clock':\s*([0-9]+(?:\.[0-9]+)?) MHz",
         log,
     )
     if not pixel_matches:
