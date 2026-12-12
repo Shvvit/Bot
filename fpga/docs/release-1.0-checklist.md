@@ -10,7 +10,8 @@ This is the first-board bring-up release, not a general-purpose desktop OS. A re
 - [x] Run GCC and Clang host tests with strict warnings and sanitizers.
 - [x] Compile the integrated SparrowRV SoC and Tang Nano 20K top-level in CI.
 - [ ] Complete the current Gowin synthesis/place/route/pack workflow and inspect the uploaded .fs bitstream and timing/resource reports.
-- [ ] Archive the exact source commit, tool versions, bitstream SHA-256 and release notes.
+- [x] Generate an artifact manifest with source commit, tool versions, UTC build time and SHA-256 checksums for the bitstream and IRAM image.
+- [ ] Archive the exact source commit, tool versions, bitstream SHA-256 and release notes with the physical-board acceptance evidence.
 
 ## Simulated firmware and peripherals
 
