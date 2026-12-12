@@ -4,6 +4,10 @@
  */
 module astra_tang_nano_20k_top (
     input wire clk_27m,
+    output wire tmds_clock_p,
+    output wire tmds_clock_n,
+    output wire [2:0] tmds_data_p,
+    output wire [2:0] tmds_data_n,
     inout wire [7:0] fpioa,
     output wire O_sdram_clk,
     output wire O_sdram_cke,
@@ -62,5 +66,14 @@ module astra_tang_nano_20k_top (
         .NorFlash_Hold(norflash_hold_unused),
         .core_ex_trap_valid(1'b0),
         .core_ex_trap_ready(core_ex_trap_ready_unused)
+    );
+
+    // Independent HDMI pixel/serializer clock domain; CPU and UART clocks are unchanged.
+    astra_hdmi_video u_hdmi_video (
+        .clk_27m(clk_27m),
+        .tmds_clock_p(tmds_clock_p),
+        .tmds_clock_n(tmds_clock_n),
+        .tmds_data_p(tmds_data_p),
+        .tmds_data_n(tmds_data_n)
     );
 endmodule

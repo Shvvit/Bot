@@ -42,6 +42,42 @@ def main() -> int:
             f"{signal} must remain assigned to package pin {pin}",
         )
 
+    hdmi_pins = {
+        "tmds_clock_p": 33, "tmds_clock_n": 34,
+        "tmds_data_p[0]": 35, "tmds_data_n[0]": 36,
+        "tmds_data_p[1]": 37, "tmds_data_n[1]": 38,
+        "tmds_data_p[2]": 39, "tmds_data_n[2]": 40,
+    }
+    for signal, pin in hdmi_pins.items():
+        require(rf'IO_LOC "{re.escape(signal)}" {pin};', CST,
+                f"HDMI signal {signal} must remain on package pin {pin}")
+    if "output wire tmds_clock_n" not in TOP:
+        raise AssertionError("Complementary HDMI clock output is missing from the board wrapper")
+    if "output wire [2:0] tmds_data_n" not in TOP:
+        raise AssertionError("Complementary HDMI data bus is missing from the board wrapper")
+    video_rtl = (ROOT / "fpga/rtl/video/astra_dvi_tx.v").read_text(encoding="utf-8")
+    hdmi_rtl = (ROOT / "fpga/rtl/video/astra_hdmi_video.v").read_text(encoding="utf-8")
+    require(r"TLVDS_OBUF", video_rtl,
+            "Tang Nano 20K HDMI must use Gowin TLVDS output buffers")
+    require(r"IDIV_SEL\(3\)", hdmi_rtl,
+            "HDMI PLL input divider must match Sipeed reference")
+    require(r"FBDIV_SEL\(54\)", hdmi_rtl,
+            "HDMI PLL feedback divider must match Sipeed reference")
+    require(r"ODIV_SEL\(2\)", hdmi_rtl,
+            "HDMI PLL output divider must match Sipeed reference")
+    require(r'DYN_DA_EN\("true"\)', hdmi_rtl,
+            "HDMI PLL dynamic duty adjustment must match Sipeed reference")
+    require(r'DUTYDA_SEL\("1000"\)', hdmi_rtl,
+            "HDMI PLL duty cycle must match Sipeed reference")
+    require(r"DIV_MODE\(\"5\"\)", hdmi_rtl,
+            "HDMI pixel clock must divide serial clock by five")
+    require(r"11'd1649", hdmi_rtl,
+            "HDMI horizontal total must be 1650 pixels")
+    require(r"10'd749", hdmi_rtl,
+            "HDMI vertical total must be 750 lines")
+    require(r"astra_hdmi_video\s+u_hdmi_video", TOP,
+            "Top-level must instantiate the HDMI video pipeline")
+
     require(r"create_clock .*?-period 37\.037 .*clk_27m", SDC,
             "Timing constraint must describe the 27 MHz board clock")
     require(r"ASTRA_TN20K_CLOCK_HZ\s+UINT32_C\(27000000\)", MAP,

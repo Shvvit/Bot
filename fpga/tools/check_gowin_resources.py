@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Enforce Tang Nano 20K resource headroom and the requested 27 MHz timing floor."""
+"""Enforce Tang Nano 20K resource headroom and system/video timing floors."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ def main() -> int:
     pll_count = counts["rPLL"]
 
     frequency_matches = re.findall(
-        r"Max frequency for clock 'clk_sys':\s*([0-9]+(?:\.[0-9]+)?) MHz",
+        r"Max frequency for clock\s+'clk_sys':\s*([0-9]+(?:\.[0-9]+)?) MHz",
         log,
     )
     if not frequency_matches:
@@ -42,8 +42,19 @@ def main() -> int:
         raise SystemExit(f"BSRAM budget exceeded: {bsram}/46 (limit 44)")
     if lut_cells > 18000:
         raise SystemExit(f"LUT budget exceeded: {lut_cells} (limit 18000)")
-    if pll_count != 1:
-        raise SystemExit(f"expected exactly one Gowin rPLL, found {pll_count}")
+    if pll_count != 2:
+        raise SystemExit(f"expected two Gowin rPLLs (system + HDMI), found {pll_count}")
+
+    pixel_matches = re.findall(
+        r"Max frequency for clock\s+'u_hdmi_video\.pixel_clock':\s*([0-9]+(?:\.[0-9]+)?) MHz",
+        log,
+    )
+    if not pixel_matches:
+        raise SystemExit("nextpnr did not report the HDMI pixel-clock timing path")
+    pixel_max_frequency = float(pixel_matches[-1])
+    print(f"HDMI pixel-clock path maximum frequency: {pixel_max_frequency:.2f} MHz (target 74.25 MHz)")
+    if pixel_max_frequency < 74.25:
+        raise SystemExit(f"HDMI 720p60 timing target failed: {pixel_max_frequency:.2f} MHz")
     if max_frequency < 27.0:
         raise SystemExit(f"27 MHz timing target failed: {max_frequency:.2f} MHz")
 

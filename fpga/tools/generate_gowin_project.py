@@ -60,6 +60,7 @@ def main() -> int:
         (path, "file.verilog")
         for path in sorted((fpga / "rtl/clock").glob("*.v"))
         + sorted((fpga / "rtl/memory").glob("*.v"))
+        + sorted((fpga / "rtl/video").glob("*.v"))
     )
     files.extend(((cst_file, "file.cst"), (sdc_file, "file.sdc")))
 

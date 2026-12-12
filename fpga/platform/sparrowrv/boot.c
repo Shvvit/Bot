@@ -22,7 +22,7 @@ static astra_shell_t shell;
 static astra_sparrowrv_io_t board_io;
 static astra_heartbeat_t heartbeat;
 static volatile uint32_t led_override;
-static char input_line[64];
+static char input_line[128];
 
 extern unsigned char __heap_start[];
 extern unsigned char __heap_end[];
@@ -32,6 +32,11 @@ static void astra_halt(void)
     for (;;) {
         __asm__ volatile ("nop");
     }
+}
+
+static int astra_time_reached(uint32_t now, uint32_t deadline)
+{
+    return (uint32_t)(now - deadline) < 0x80000000u;
 }
 
 static uint32_t astra_read_mtime(void)
@@ -87,8 +92,31 @@ static void astra_shell_task(void *context)
     static size_t input_length;
     static int previous_was_cr;
     static int input_overflow;
+    static int monitor_mode;
+    static uint32_t next_monitor_refresh;
+    static char last_command[128];
+    static size_t last_command_length;
     uint8_t ch;
     (void)context;
+
+    if (monitor_mode != 0) {
+        uint32_t now = astra_read_mtime();
+        if (astra_uart0_try_getc(&ch) && (ch == 'q' || ch == 'Q')) {
+            static const char stopped[] = "\r\nLive monitor stopped.\r\nastra> ";
+            monitor_mode = 0;
+            astra_console_write(stopped, (uint32_t)(sizeof(stopped) - 1u));
+            return;
+        }
+        if (monitor_mode != 0 && astra_time_reached(now, next_monitor_refresh)) {
+            static const char clear[] = "\033[2J\033[H";
+            static const char hint[] = "\r\nPress q to return to the console.\r\n";
+            astra_console_write(clear, (uint32_t)(sizeof(clear) - 1u));
+            (void)astra_shell_execute(&shell, "dashboard", 9u);
+            astra_console_write(hint, (uint32_t)(sizeof(hint) - 1u));
+            next_monitor_refresh = now + ASTRA_TN20K_CLOCK_HZ;
+        }
+        return;
+    }
 
     if (!astra_uart0_try_getc(&ch)) return;
     if (ch == '\n' && previous_was_cr) {
@@ -102,12 +130,36 @@ static void astra_shell_task(void *context)
         astra_console_write(newline, (uint32_t)(sizeof(newline) - 1u));
         if (input_overflow != 0) {
             UART_TEXT("error: input too long; command discarded\r\n");
+        } else if (input_length == 5u &&
+                   ((input_line[0] == 'w' && input_line[1] == 'a' &&
+                     input_line[2] == 't' && input_line[3] == 'c' &&
+                     input_line[4] == 'h') ||
+                    (input_line[0] == 'r' && input_line[1] == 'u' &&
+                     input_line[2] == 'n' && input_line[3] == ' ' &&
+                     input_line[4] == '8'))) {
+            static const char started[] = "\r\nStarting live monitor; press q to return.\r\n";
+            monitor_mode = 1;
+            next_monitor_refresh = astra_read_mtime();
+            astra_console_write(started, (uint32_t)(sizeof(started) - 1u));
+        } else if (input_length == 2u && input_line[0] == '!' &&
+                   input_line[1] == '!' && last_command_length != 0u) {
+            size_t i;
+            for (i = 0u; i < last_command_length; ++i)
+                input_line[i] = last_command[i];
+            input_length = last_command_length;
+            astra_console_write(input_line, (uint32_t)input_length);
+            astra_console_write("\r\n", 2u);
+            (void)astra_shell_execute(&shell, input_line, input_length);
         } else if (input_length != 0u) {
+            size_t i;
+            last_command_length = input_length;
+            for (i = 0u; i < input_length; ++i) last_command[i] = input_line[i];
+            last_command[last_command_length] = '\0';
             (void)astra_shell_execute(&shell, input_line, input_length);
         }
         input_length = 0u;
         input_overflow = 0;
-        astra_console_write("astra> ", 7u);
+        if (monitor_mode == 0) astra_console_write("astra> ", 7u);
         return;
     }
 
@@ -168,9 +220,9 @@ void astra_boot_main(void)
     if (astra_task_create(&kernel, "shell", astra_shell_task, 0) < 0)
         astra_halt();
 
-    UART_TEXT("\r\nASTRA FPGA OS 0.2\r\n");
+    UART_TEXT("\r\nASTRA FPGA OS 2.0-dev\r\n");
     UART_TEXT("SparrowRV / RV32IMZicsr\r\n");
-    UART_TEXT("Type help for commands.\r\n");
+    UART_TEXT("Type dashboard or apps to begin.\r\n");
     UART_TEXT("astra> ");
 
     for (;;) {

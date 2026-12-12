@@ -13,6 +13,10 @@ RTL_FILES+=("../rtl/clock/astra_sdram_clock.v")
 RTL_FILES+=("../rtl/clock/gowin_rpll_blackbox.v")
 RTL_FILES+=("../rtl/memory/astra_sdram_axi_bridge.v")
 RTL_FILES+=("../rtl/memory/sdram.v")
+RTL_FILES+=("../rtl/video/astra_tmds_encoder.v")
+RTL_FILES+=("../rtl/video/astra_dvi_tx.v")
+RTL_FILES+=("../rtl/video/astra_hdmi_video.v")
+RTL_FILES+=("../rtl/video/astra_hdmi_desktop.v")
 
 if [[ ! -s ../build/astra-iram.hex ]]; then
     echo "Missing ../build/astra-iram.hex; build the RV32 firmware first." >&2
