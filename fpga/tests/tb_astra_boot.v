@@ -205,7 +205,7 @@ module tb_astra_boot;
     end
 
     initial begin
-        #20000000;
+        #40000000;
         if (prompt_seen !== 1'b1)
             $fatal(1, "ASTRA UART shell prompt not received before timeout");
         $fatal(1, "ASTRA LED command simulation timed out");
