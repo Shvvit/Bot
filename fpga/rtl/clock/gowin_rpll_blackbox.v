@@ -41,3 +41,35 @@ module rPLL (
     parameter CLKOUTD3_SRC = "CLKOUT";
     parameter DEVICE = "GW2AR-18C";
 endmodule
+
+(* blackbox *)
+module CLKDIV #(
+    parameter DIV_MODE = "5",
+    parameter GSREN = "false"
+) (
+    input HCLKIN,
+    input RESETN,
+    input CALIB,
+    output CLKOUT
+);
+endmodule
+
+(* blackbox *)
+module OSER10 #(
+    parameter GSREN = "false",
+    parameter LSREN = "true"
+) (
+    input D0, input D1, input D2, input D3, input D4,
+    input D5, input D6, input D7, input D8, input D9,
+    input FCLK, input PCLK, input RESET,
+    output Q
+);
+endmodule
+
+(* blackbox *)
+module TLVDS_OBUF (
+    input I,
+    output O,
+    output OB
+);
+endmodule
