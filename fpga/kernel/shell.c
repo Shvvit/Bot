@@ -252,7 +252,8 @@ static void shell_list_apps(astra_shell_t *shell)
         shell_text(shell, " [5] LED controller         led <0..63|auto>\n");
     shell_text(shell, " [6] Integer calculator     calc <a> + <b>\n");
     shell_text(shell, " [7] RAM workspace          ls / write / cat / rm\n");
-    shell_text(shell, " [8] Live system monitor     watch\n    shell_text(shell, " [9] Clear terminal          clear\n");
+    shell_text(shell, " [8] Live system monitor     watch\n");
+    shell_text(shell, " [9] Clear terminal          clear\n");
     shell_text(shell, " [10] Command console       help\n");
     shell_text(shell, " Enter a command after the astra> prompt.\n\r\n");
 }
