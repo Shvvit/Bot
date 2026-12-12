@@ -64,7 +64,7 @@ int main(void)
     assert(strstr(output, "Live monitor") != 0);
     clear_output();
     assert(astra_shell_execute(&shell, "clear", 5u) == 0);
-    assert(strstr(output, "\\033[2J") != 0);
+    assert(strstr(output, "\033[2J") != 0);
     clear_output();
     assert(astra_shell_execute(&shell, "dashboard", 9u) == 0);
     assert(strstr(output, "ASTRA-OS 2.0") != 0);
