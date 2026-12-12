@@ -76,7 +76,10 @@ int main(void)
     clear_output();
     assert(astra_shell_execute(&shell, "apps", 4u) == 0);
     assert(strstr(output, "System dashboard") != 0);
-    assert(strstr(output, "Memory diagnostics") != 0);\n    assert(strstr(output, "Integer calculator") != 0);\n    assert(strstr(output, "RAM workspace") != 0);\n    assert(strstr(output, "Live system monitor") != 0);
+    assert(strstr(output, "Memory diagnostics") != 0);
+    assert(strstr(output, "Integer calculator") != 0);
+    assert(strstr(output, "RAM workspace") != 0);
+    assert(strstr(output, "Live system monitor") != 0);
     clear_output();
     assert(astra_shell_execute(&shell, "calc -12 * 3", sizeof("calc -12 * 3") - 1u) == 0);
     assert(strstr(output, "result = -36") != 0);
