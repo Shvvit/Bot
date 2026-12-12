@@ -4,7 +4,6 @@
  */
 module astra_tang_nano_20k_top (
     input wire clk_27m,
-    input wire resetn,
     inout wire [7:0] fpioa,
     output wire O_sdram_clk,
     output wire O_sdram_cke,
@@ -31,9 +30,13 @@ module astra_tang_nano_20k_top (
         .clk_sdram(clk_sdram), .locked(pll_lock)
     );
 
-    always @(posedge clk_sys or negedge resetn) begin
-        if (!resetn) reset_pipe <= 4'b0000;
-        else if (!pll_lock) reset_pipe <= 4'b0000;
+    /*
+     * Tang Nano 20K pin 88 is the active-high S1 user button, NOT a reset
+     * input. Generate the CPU reset solely from PLL lock so the OS boots
+     * normally with S1 released. S1 remains available for a future GPIO use.
+     */
+    always @(posedge clk_sys) begin
+        if (!pll_lock) reset_pipe <= 4'b0000;
         else reset_pipe <= {reset_pipe[2:0], 1'b1};
     end
 
