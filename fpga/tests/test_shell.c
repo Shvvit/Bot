@@ -73,7 +73,9 @@ int main(void)
     clear_output();
     assert(astra_shell_execute(&shell, "about", sizeof("about") - 1u) == 0);
     assert(strstr(output, "volatile RAM") != 0);
-    assert(strstr(output, "No graphical HDMI desktop") != 0);
+    assert(strstr(output, "HDMI 720p60 graphical status desktop") != 0);
+    assert(strstr(output, "dashboard is static") != 0);
+    assert(strstr(output, "No persistent Flash filesystem") != 0);
     clear_output();
     assert(astra_shell_execute(&shell, "dashboard", 9u) == 0);
     assert(strstr(output, "ASTRA-OS 2.0") != 0);
