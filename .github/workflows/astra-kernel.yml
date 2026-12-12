@@ -86,7 +86,7 @@ jobs:
         run: |
           RTL_DIR="fpga/rtl/vendor/SparrowRV/rtl"
           mapfile -t RTL_FILES < <(find "$RTL_DIR" -type f -name '*.v' ! -path '*/tb/*' | sort)
-          iverilog -g2012 -DASTRA_SIM -I "$RTL_DIR" -s tb_astra_boot -o /tmp/astra-boot.vvp "${RTL_FILES[@]}" fpga/rtl/clock/astra_sdram_clock.v fpga/rtl/memory/sdram.v fpga/rtl/memory/astra_sdram_axi_bridge.v fpga/rtl/astra_tang_nano_20k_top.v fpga/tests/tb_astra_boot.v
+          iverilog -g2012 -DASTRA_SIM -I "$RTL_DIR" -s tb_astra_boot -o /tmp/astra-boot.vvp "${RTL_FILES[@]}" fpga/rtl/clock/astra_sdram_clock.v fpga/rtl/memory/sdram.v fpga/rtl/memory/astra_sdram_axi_bridge.v fpga/rtl/astra_tang_nano_20k_top.v fpga/tests/astra_sdram_model.v fpga/tests/tb_astra_boot.v
           (cd fpga/gowin && vvp /tmp/astra-boot.vvp)
       - name: Simulate Tang Nano 20K SDRAM initialization and refresh
         run: |
