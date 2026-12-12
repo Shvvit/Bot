@@ -28,7 +28,7 @@ def main() -> int:
     pll_count = counts["rPLL"]
 
     frequency_matches = re.findall(
-        r"Max frequency for clock 'clk_sys':\\s*([0-9]+(?:\\.[0-9]+)?) MHz",
+        r"Max frequency for clock 'clk_sys':\s*([0-9]+(?:\.[0-9]+)?) MHz",
         log,
     )
     if not frequency_matches:
