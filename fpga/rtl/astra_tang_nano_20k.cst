@@ -1,7 +1,7 @@
 // ASTRA-OS Tang Nano 20K, schematic revision 3921.
-// KEY1 is active-low reset (pin 88). SYS_CLK4 is the 27 MHz oscillator (pin 4).
+// S1 is an active-high user button on pin 88; it is deliberately not reset.
+// CPU reset is generated internally from PLL lock.
 IO_LOC "clk_27m" 4;
-IO_LOC "resetn" 88;
 IO_LOC "fpioa[0]" 69;
 IO_LOC "fpioa[1]" 70;
 IO_LOC "fpioa[2]" 15;
@@ -12,7 +12,6 @@ IO_LOC "fpioa[6]" 19;
 IO_LOC "fpioa[7]" 20;
 
 IO_PORT "clk_27m" IO_TYPE=LVCMOS33 PULL_MODE=UP;
-IO_PORT "resetn" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 IO_PORT "fpioa[0]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
 IO_PORT "fpioa[1]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 IO_PORT "fpioa[2]" IO_TYPE=LVCMOS33 DRIVE=8;
