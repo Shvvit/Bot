@@ -71,7 +71,7 @@ module tb_astra_sdram_rw;
                         memory_index = {ba, open_row[ba], a[7:0]};
                         dq_read_data = memory[memory_index];
                         dq_drive = 1'b1;
-                        read_hold = 2;
+                        read_hold = 3;
                         read_commands = read_commands + 1;
                         bank_open[ba] = 1'b0;
                     end
@@ -93,7 +93,7 @@ module tb_astra_sdram_rw;
                 endcase
             end
 
-            // Hold read data across the controller's data_ready sampling edge.
+            // Hold read data through both data_ready and the following dout_buf capture edge.
             if (dq_drive) begin
                 if (read_hold == 0) dq_drive = 1'b0;
                 else read_hold = read_hold - 1;
