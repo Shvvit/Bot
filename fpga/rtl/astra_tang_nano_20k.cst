@@ -20,3 +20,23 @@ IO_PORT "fpioa[4]" IO_TYPE=LVCMOS33 DRIVE=8;
 IO_PORT "fpioa[5]" IO_TYPE=LVCMOS33 DRIVE=8;
 IO_PORT "fpioa[6]" IO_TYPE=LVCMOS33 DRIVE=8;
 IO_PORT "fpioa[7]" IO_TYPE=LVCMOS33 DRIVE=8;
+
+ 
+// HDMI/DVI TMDS differential pairs: Tang Nano 20K schematic and Sipeed pin map.
+// The board routes these package pins through AC-coupling and protection to HDMI J3.
+IO_LOC "tmds_clock_p" 33;
+IO_PORT "tmds_clock_p" IO_TYPE=LVDS25 PULL_MODE=NONE;
+IO_LOC "tmds_clock_n" 34;
+IO_PORT "tmds_clock_n" IO_TYPE=LVDS25 PULL_MODE=NONE;
+IO_LOC "tmds_data_p[0]" 35;
+IO_PORT "tmds_data_p[0]" IO_TYPE=LVDS25 PULL_MODE=NONE;
+IO_LOC "tmds_data_n[0]" 36;
+IO_PORT "tmds_data_n[0]" IO_TYPE=LVDS25 PULL_MODE=NONE;
+IO_LOC "tmds_data_p[1]" 37;
+IO_PORT "tmds_data_p[1]" IO_TYPE=LVDS25 PULL_MODE=NONE;
+IO_LOC "tmds_data_n[1]" 38;
+IO_PORT "tmds_data_n[1]" IO_TYPE=LVDS25 PULL_MODE=NONE;
+IO_LOC "tmds_data_p[2]" 39;
+IO_PORT "tmds_data_p[2]" IO_TYPE=LVDS25 PULL_MODE=NONE;
+IO_LOC "tmds_data_n[2]" 40;
+IO_PORT "tmds_data_n[2]" IO_TYPE=LVDS25 PULL_MODE=NONE;
