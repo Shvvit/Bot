@@ -86,18 +86,18 @@ static void shell_list_tasks(astra_shell_t *shell)
 }
 static void shell_dashboard(astra_shell_t *shell)
 {
-    shell_text(shell, "\\r\\n+--------------------------------------------------+\\n");
-    shell_text(shell, "|                 ASTRA-OS 2.0                    |\\n");
-    shell_text(shell, "+--------------------------------------------------+\\n");
-    shell_text(shell, "| Board : Sipeed Tang Nano 20K                     |\\n");
-    shell_text(shell, "| CPU   : SparrowRV / RV32                         |\\n");
-    shell_text(shell, "| Clock : 27 MHz                                   |\\n");
-    shell_text(shell, "+--------------------------------------------------+\\n");
+    shell_text(shell, "\r\n+--------------------------------------------------+\n");
+    shell_text(shell, "|                 ASTRA-OS 2.0                    |\n");
+    shell_text(shell, "+--------------------------------------------------+\n");
+    shell_text(shell, "| Board : Sipeed Tang Nano 20K                     |\n");
+    shell_text(shell, "| CPU   : SparrowRV / RV32                         |\n");
+    shell_text(shell, "| Clock : 27 MHz                                   |\n");
+    shell_text(shell, "+--------------------------------------------------+\n");
     shell_text(shell, "| Uptime ticks : ");
     shell_u32(shell, shell->kernel->ticks);
-    shell_text(shell, "\\n| Active tasks : ");
+    shell_text(shell, "\n| Active tasks : ");
     shell_u32(shell, shell->kernel->task_count);
-    shell_text(shell, "\\n| Heap used    : ");
+    shell_text(shell, "\n| Heap used    : ");
     if (shell->arena != 0) {
         shell_u32(shell, (uint32_t)shell->arena->used);
         shell_text(shell, " / ");
@@ -106,21 +106,21 @@ static void shell_dashboard(astra_shell_t *shell)
     } else {
         shell_text(shell, "unavailable");
     }
-    shell_text(shell, "\\n+--------------------------------------------------+\\n");
-    shell_text(shell, " Type 'apps' to open the tool list or 'help' for commands.\\n\\r\\n");
+    shell_text(shell, "\n+--------------------------------------------------+\n");
+    shell_text(shell, " Type 'apps' to open the tool list or 'help' for commands.\n\r\n");
 }
 static void shell_list_apps(astra_shell_t *shell)
 {
-    shell_text(shell, "\\r\\n ASTRA TOOLBOX\\n");
-    shell_text(shell, " [1] System dashboard       dashboard\\n");
-    shell_text(shell, " [2] Task monitor           tasks\\n");
-    shell_text(shell, " [3] Memory diagnostics     mem\\n");
+    shell_text(shell, "\r\n ASTRA TOOLBOX\n");
+    shell_text(shell, " [1] System dashboard       dashboard\n");
+    shell_text(shell, " [2] Task monitor           tasks\n");
+    shell_text(shell, " [3] Memory diagnostics     mem\n");
     if (shell->kernel->console.sdram_selftest != 0)
-        shell_text(shell, " [4] SDRAM self-test        sdram\\n");
+        shell_text(shell, " [4] SDRAM self-test        sdram\n");
     if (shell->kernel->console.set_leds != 0)
-        shell_text(shell, " [5] LED controller         led <0..63|auto>\\n");
-    shell_text(shell, " [6] Command console        help\\n");
-    shell_text(shell, " Enter a command after the astra> prompt.\\n\\r\\n");
+        shell_text(shell, " [5] LED controller         led <0..63|auto>\n");
+    shell_text(shell, " [6] Command console        help\n");
+    shell_text(shell, " Enter a command after the astra> prompt.\n\r\n");
 }
 void astra_shell_init(astra_shell_t *shell,
                       const astra_kernel_t *kernel,
