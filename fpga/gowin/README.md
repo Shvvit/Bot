@@ -17,10 +17,11 @@ Open `fpga/gowin/astra_tang_nano_20k.gprj` in Gowin IDE. The generated project u
 - `fpga/rtl/astra_tang_nano_20k.cst` pin constraints;
 - `fpga/rtl/astra_tang_nano_20k.sdc` 27 MHz timing constraint;
 - SparrowRV RTL from the pinned submodule;
-- `fpga/build/astra-iram.hex` as the initialized 32 KiB instruction RAM image.
+- `fpga/build/astra-iram.hex` as the initialized 32 KiB instruction RAM image;
+- `fpga/rtl/video/` for the HDMI/DVI timing, TMDS encoder, serializer and colour-bar source.
 
 The prepare script patches SparrowRV's generic RAM model to load the generated hex file and adds a block-RAM inference attribute. Keep this patch applied before Gowin synthesis.
 
 ## Important
 
-GitHub Actions verifies host tests, RTL compilation, the reset-vector/IRAM initialization simulation, and RV32 ELF linking. It does not run Gowin synthesis or place-and-route because the vendor toolchain is not part of the CI environment. Do not treat the generated project descriptor as a verified bitstream.
+GitHub Actions runs host tests, RTL simulations, the TMDS encoder test, open-source Gowin synthesis, place-and-route and bitstream packing. The HDMI source uses the GW2AR-18C rPLL, CLKDIV, OSER10 and TLVDS primitives. CI success verifies the digital build, not a physical HDMI monitor; confirm the colour bars on a real Tang Nano 20K before treating video output as hardware-validated.
