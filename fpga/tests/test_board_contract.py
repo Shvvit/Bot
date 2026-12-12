@@ -52,8 +52,8 @@ def main() -> int:
         require(rf'IO_LOC "{re.escape(signal)}" {re.escape(pins)};', CST,
                 f"HDMI differential signal {signal} must remain on package pins {pins}")
     for signal in ("tmds_clock_n", "tmds_data_n[0]", "tmds_data_n[1]", "tmds_data_n[2]"):
-        require(rf"\b{re.escape(signal)}\b", TOP,
-                f"Complementary HDMI output {signal} is missing from the board wrapper")
+        if signal not in TOP:
+            raise AssertionError(f"Complementary HDMI output {signal} is missing from the board wrapper")
     video_rtl = (ROOT / "fpga/rtl/video/astra_dvi_tx.v").read_text(encoding="utf-8")
     hdmi_rtl = (ROOT / "fpga/rtl/video/astra_hdmi_video.v").read_text(encoding="utf-8")
     require(r"TLVDS_OBUF", video_rtl,
