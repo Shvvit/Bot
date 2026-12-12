@@ -17,7 +17,11 @@
 ## Added in the ASTRA-OS 2.0 preview branch (validation pending)
 
 - UART dashboard (`dashboard` / `monitor`) with runtime counters and heap usage.
-- `apps` toolbox index for the built-in tools; these are commands, not independent executable processes.\n- Checked 32-bit integer calculator (`calc`) with divide-by-zero and overflow detection.\n- Four-entry volatile RAM workspace (`ls`, `write`, `cat`, `rm`), with bounded names/content and explicit non-persistence.\n- Live UART monitor (`watch`) refreshed from the runtime counters; `q` returns to the prompt.\n- ANSI terminal clear (`clear`) and previous-command recall (`!!`).
+- `apps` toolbox index for the built-in tools; these are commands, not independent executable processes.
+- Checked 32-bit integer calculator (`calc`) with divide-by-zero and overflow detection.
+- Four-entry volatile RAM workspace (`ls`, `write`, `cat`, `rm`), with bounded names/content and explicit non-persistence.
+- Live UART monitor (`watch`) refreshed from the runtime counters; `q` returns to the prompt.
+- ANSI terminal clear (`clear`) and previous-command recall (`!!`).
 
 ## What the current build proves
 
