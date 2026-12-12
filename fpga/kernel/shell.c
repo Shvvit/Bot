@@ -153,12 +153,12 @@ int astra_shell_execute(astra_shell_t *shell, const char *line, size_t length)
     }
     if (shell_equal(line, command_start, command_end, "version")) {
         if (pos != length) goto usage;
-        shell_text(shell, "ASTRA-OS kernel 0.2\n");
+        shell_text(shell, "ASTRA-OS kernel 2.0-dev\n");
         return 0;
     }
     if (shell_equal(line, command_start, command_end, "info")) {
         if (pos != length) goto usage;
-        shell_text(shell, "ASTRA-OS 0.2 | Tang Nano 20K | SparrowRV RV32 | 27 MHz\n");
+        shell_text(shell, "ASTRA-OS 2.0-dev | Tang Nano 20K | SparrowRV RV32 | 27 MHz\n");
         return 0;
     }
     if (shell_equal(line, command_start, command_end, "dashboard") ||
