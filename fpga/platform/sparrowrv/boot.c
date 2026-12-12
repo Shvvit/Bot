@@ -130,9 +130,13 @@ static void astra_shell_task(void *context)
         astra_console_write(newline, (uint32_t)(sizeof(newline) - 1u));
         if (input_overflow != 0) {
             UART_TEXT("error: input too long; command discarded\r\n");
-        } else if (input_length == 5u && input_line[0] == 'w' &&
-                   input_line[1] == 'a' && input_line[2] == 't' &&
-                   input_line[3] == 'c' && input_line[4] == 'h') {
+        } else if (input_length == 5u &&
+                   ((input_line[0] == 'w' && input_line[1] == 'a' &&
+                     input_line[2] == 't' && input_line[3] == 'c' &&
+                     input_line[4] == 'h') ||
+                    (input_line[0] == 'r' && input_line[1] == 'u' &&
+                     input_line[2] == 'n' && input_line[3] == ' ' &&
+                     input_line[4] == '8'))) {
             static const char started[] = "\r\nStarting live monitor; press q to return.\r\n";
             monitor_mode = 1;
             next_monitor_refresh = astra_read_mtime();
