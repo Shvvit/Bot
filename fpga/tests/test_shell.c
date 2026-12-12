@@ -68,7 +68,7 @@ int main(void)
     clear_output();
     assert(astra_shell_execute(&shell, "dashboard", 9u) == 0);
     assert(strstr(output, "ASTRA-OS 2.0") != 0);
-    assert(strstr(output, "Scheduler ticks:123") != 0);
+    assert(strstr(output, "Scheduler ticks: 123") != 0);
     assert(strstr(output, "Heap used") != 0);
     clear_output();
     assert(astra_shell_execute(&shell, "monitor", 7u) == 0);
