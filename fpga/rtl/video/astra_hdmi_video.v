@@ -9,6 +9,15 @@ module astra_hdmi_video (
     output wire [2:0] tmds_data_p,
     output wire [2:0] tmds_data_n
 );
+    // The full CPU/SDRAM SoC testbench uses ASTRA_SIM. Keep the independent
+    // pixel renderer covered by its own unit test, but do not clock the entire
+    // HDMI raster at the CPU simulation rate (which needlessly slows UART tests).
+`ifdef ASTRA_SIM
+    assign tmds_clock_p = 1'b0;
+    assign tmds_clock_n = 1'b0;
+    assign tmds_data_p = 3'b000;
+    assign tmds_data_n = 3'b000;
+`else
     wire serial_clock;
     wire pixel_clock;
     wire pll_locked;
@@ -88,6 +97,7 @@ module astra_hdmi_video (
         .tmds_data_p(tmds_data_p),
         .tmds_data_n(tmds_data_n)
     );
+`endif
 endmodule
 
 // Simulation-only substitutes. They keep the CPU/SDRAM testbench independent
