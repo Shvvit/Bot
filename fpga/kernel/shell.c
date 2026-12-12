@@ -257,6 +257,58 @@ static void shell_list_apps(astra_shell_t *shell)
     shell_text(shell, " [10] Command console       help\n");
     shell_text(shell, " Enter a command after the astra> prompt.\n\r\n");
 }
+static int shell_run_app(astra_shell_t *shell, const char *line,
+                           size_t length, size_t pos)
+{
+    uint32_t app = 0u;
+    size_t start = pos;
+    while (pos < length && line[pos] >= '0' && line[pos] <= '9') {
+        uint32_t digit = (uint32_t)(line[pos] - '0');
+        if (app > (10u - digit) / 10u) goto usage;
+        app = app * 10u + digit;
+        ++pos;
+    }
+    if (pos == start) goto usage;
+    skip_spaces(line, length, &pos);
+    switch (app) {
+    case 1:
+        if (pos != length) goto usage;
+        shell_dashboard(shell); return 0;
+    case 2:
+        if (pos != length) goto usage;
+        shell_list_tasks(shell); return 0;
+    case 3:
+        if (pos != length) goto usage;
+        return astra_shell_execute(shell, "mem", 3u);
+    case 4:
+        if (pos != length || shell->kernel->console.sdram_selftest == 0) goto usage;
+        return astra_shell_execute(shell, "sdram", 5u);
+    case 5:
+        if (pos != length || shell->kernel->console.set_leds == 0) goto usage;
+        return astra_shell_execute(shell, "led auto", 8u);
+    case 6:
+        if (pos == length) goto usage;
+        return shell_calculate(shell, line, length, pos);
+    case 7:
+        if (pos != length) goto usage;
+        shell_list_files(shell); return 0;
+    case 8:
+        if (pos != length) goto usage;
+        shell_text(shell, "Enter 'watch' for the live monitor; press q to return.\n");
+        return 0;
+    case 9:
+        if (pos != length) goto usage;
+        return astra_shell_execute(shell, "clear", 5u);
+    case 10:
+        if (pos != length) goto usage;
+        return astra_shell_execute(shell, "help", 4u);
+    default:
+        goto usage;
+    }
+usage:
+    shell_text(shell, "usage: run <1..10> [calculator expression for app 6]\n");
+    return -1;
+}
 void astra_shell_init(astra_shell_t *shell,
                       const astra_kernel_t *kernel,
                       const astra_arena_t *arena)
@@ -283,7 +335,7 @@ int astra_shell_execute(astra_shell_t *shell, const char *line, size_t length)
 
     if (shell_equal(line, command_start, command_end, "help")) {
         if (pos != length) goto usage;
-        shell_text(shell, "help dashboard monitor watch clear apps calc ls write cat rm info version status tasks mem memory");
+        shell_text(shell, "help dashboard monitor watch clear apps run calc ls write cat rm info version status tasks mem memory");
         if (shell->kernel->console.set_leds != 0)
             shell_text(shell, " led <0..63|auto>");
         if (shell->kernel->console.sdram_selftest != 0)
@@ -322,6 +374,8 @@ int astra_shell_execute(astra_shell_t *shell, const char *line, size_t length)
         shell_list_apps(shell);
         return 0;
     }
+    if (shell_equal(line, command_start, command_end, "run"))
+        return shell_run_app(shell, line, length, pos);
     if (shell_equal(line, command_start, command_end, "calc"))
         return shell_calculate(shell, line, length, pos);
     if (shell_equal(line, command_start, command_end, "ls")) {
@@ -394,6 +448,6 @@ int astra_shell_execute(astra_shell_t *shell, const char *line, size_t length)
     shell_text(shell, "unknown command; try help\n");
     return -1;
 usage:
-    shell_text(shell, "usage: help | dashboard | monitor | watch | clear | apps | calc | ls | write | cat | rm | info | version | status | tasks | mem | led | sdram\n");
+    shell_text(shell, "usage: help | dashboard | monitor | watch | clear | apps | run <1..10> | calc | ls | write | cat | rm | info | version | status | tasks | mem | led | sdram\n");
     return -1;
 }
