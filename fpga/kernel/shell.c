@@ -140,8 +140,16 @@ int astra_shell_execute(astra_shell_t *shell, const char *line, size_t length)
     if (shell_equal(line, command_start, command_end, "memory") ||
         shell_equal(line, command_start, command_end, "mem")) {
         if (pos != length) goto usage;
-        shell_text(shell, "arena_free=");
+        if (shell->arena == 0) {
+            shell_text(shell, "arena unavailable\n");
+            return -1;
+        }
+        shell_text(shell, "arena_used=");
+        shell_u32(shell, (uint32_t)shell->arena->used);
+        shell_text(shell, " arena_free=");
         shell_u32(shell, (uint32_t)astra_arena_available(shell->arena));
+        shell_text(shell, " arena_total=");
+        shell_u32(shell, (uint32_t)shell->arena->capacity);
         shell_text(shell, " bytes\n");
         return 0;
     }
