@@ -13,6 +13,11 @@ on:
       - ".gitmodules"
   workflow_dispatch:
 
+# FPGA place-and-route is resource intensive; only the newest main/PR run should consume a runner.
+concurrency:
+  group: astra-kernel-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
