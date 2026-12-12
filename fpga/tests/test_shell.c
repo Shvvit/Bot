@@ -66,6 +66,15 @@ int main(void)
     assert(astra_shell_execute(&shell, "clear", 5u) == 0);
     assert(strstr(output, "\033[2J") != 0);
     clear_output();
+    assert(astra_shell_execute(&shell, "desktop", sizeof("desktop") - 1u) == 0);
+    assert(strstr(output, "ASTRA-OS 2.0") != 0);
+    assert(strstr(output, "ASTRA TOOLBOX") != 0);
+    assert(strstr(output, "Quick start") != 0);
+    clear_output();
+    assert(astra_shell_execute(&shell, "about", sizeof("about") - 1u) == 0);
+    assert(strstr(output, "volatile RAM") != 0);
+    assert(strstr(output, "No graphical HDMI desktop") != 0);
+    clear_output();
     assert(astra_shell_execute(&shell, "dashboard", 9u) == 0);
     assert(strstr(output, "ASTRA-OS 2.0") != 0);
     assert(strstr(output, "Scheduler ticks: 123") != 0);
