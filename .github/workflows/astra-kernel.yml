@@ -87,18 +87,22 @@ jobs:
           RTL_DIR="fpga/rtl/vendor/SparrowRV/rtl"
           test -f "$RTL_DIR/soc/sparrow_soc.v"
           mapfile -t RTL_FILES < <(find "$RTL_DIR" -type f -name '*.v' ! -path '*/tb/*' | sort)
-          iverilog -g2012 -DASTRA_SIM -I "$RTL_DIR" -s astra_tang_nano_20k_top -o /tmp/astra-tang-nano-20k.vvp "${RTL_FILES[@]}" fpga/rtl/clock/astra_sdram_clock.v fpga/rtl/memory/sdram.v fpga/rtl/memory/astra_sdram_axi_bridge.v fpga/rtl/video/astra_tmds_encoder.v fpga/rtl/video/astra_dvi_tx.v fpga/rtl/video/astra_hdmi_video.v fpga/rtl/astra_tang_nano_20k_top.v
+          iverilog -g2012 -DASTRA_SIM -I "$RTL_DIR" -s astra_tang_nano_20k_top -o /tmp/astra-tang-nano-20k.vvp "${RTL_FILES[@]}" fpga/rtl/clock/astra_sdram_clock.v fpga/rtl/memory/sdram.v fpga/rtl/memory/astra_sdram_axi_bridge.v fpga/rtl/video/astra_tmds_encoder.v fpga/rtl/video/astra_dvi_tx.v fpga/rtl/video/astra_hdmi_video.v fpga/rtl/video/astra_hdmi_desktop.v fpga/rtl/astra_tang_nano_20k_top.v
       - name: Simulate ASTRA boot, UART shell and LED commands
         shell: bash
         run: |
           RTL_DIR="fpga/rtl/vendor/SparrowRV/rtl"
           mapfile -t RTL_FILES < <(find "$RTL_DIR" -type f -name '*.v' ! -path '*/tb/*' | sort)
-          iverilog -g2012 -DASTRA_SIM -I "$RTL_DIR" -s tb_astra_boot -o /tmp/astra-boot.vvp "${RTL_FILES[@]}" fpga/rtl/clock/astra_sdram_clock.v fpga/rtl/memory/sdram.v fpga/rtl/memory/astra_sdram_axi_bridge.v fpga/rtl/video/astra_tmds_encoder.v fpga/rtl/video/astra_dvi_tx.v fpga/rtl/video/astra_hdmi_video.v fpga/rtl/astra_tang_nano_20k_top.v fpga/tests/astra_sdram_model.v fpga/tests/tb_astra_boot.v
+          iverilog -g2012 -DASTRA_SIM -I "$RTL_DIR" -s tb_astra_boot -o /tmp/astra-boot.vvp "${RTL_FILES[@]}" fpga/rtl/clock/astra_sdram_clock.v fpga/rtl/memory/sdram.v fpga/rtl/memory/astra_sdram_axi_bridge.v fpga/rtl/video/astra_tmds_encoder.v fpga/rtl/video/astra_dvi_tx.v fpga/rtl/video/astra_hdmi_video.v fpga/rtl/video/astra_hdmi_desktop.v fpga/rtl/astra_tang_nano_20k_top.v fpga/tests/astra_sdram_model.v fpga/tests/tb_astra_boot.v
           (cd fpga/gowin && vvp /tmp/astra-boot.vvp)
       - name: Verify ASTRA TMDS encoder control and data symbols
         run: |
           iverilog -g2012 -s tb_astra_tmds_encoder -o /tmp/astra-tmds.vvp fpga/rtl/video/astra_tmds_encoder.v fpga/tests/tb_astra_tmds_encoder.v
           vvp /tmp/astra-tmds.vvp
+      - name: Verify ASTRA HDMI desktop renderer pixels
+        run: |
+          iverilog -g2012 -s tb_astra_hdmi_desktop -o /tmp/astra-hdmi-desktop.vvp fpga/rtl/video/astra_hdmi_desktop.v fpga/tests/tb_astra_hdmi_desktop.v
+          vvp /tmp/astra-hdmi-desktop.vvp
       - name: Simulate Tang Nano 20K SDRAM initialization and refresh
         run: |
           iverilog -g2012 -s tb_astra_sdram_init -o /tmp/astra-sdram.vvp fpga/rtl/memory/sdram.v fpga/tests/tb_astra_sdram_init.v
