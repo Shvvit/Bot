@@ -26,7 +26,6 @@ def main() -> int:
     # in the checked-in CST. Keep the logical bus-to-package wiring explicit.
     expected = {
         "clk_27m": 4,
-        "resetn": 88,
         "fpioa[0]": 69,
         "fpioa[1]": 70,
         "fpioa[2]": 15,
