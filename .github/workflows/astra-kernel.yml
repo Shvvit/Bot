@@ -39,6 +39,8 @@ jobs:
         run: python3 fpga/tests/test_elf_to_iram_hex.py
       - name: Check Tang Nano 20K board contract
         run: python3 fpga/tests/test_board_contract.py
+      - name: Test Gowin resource and timing report parser
+        run: python3 fpga/tests/test_check_gowin_resources.py
       - name: Test safe Tang Nano 20K programmer command
         run: python3 fpga/tests/test_program_tang_nano_20k.py
       - name: Rebuild with runtime undefined-behavior checks
