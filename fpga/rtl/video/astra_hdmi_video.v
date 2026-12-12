@@ -18,6 +18,10 @@ module astra_hdmi_video (
         .IDIV_SEL(3),       // Sipeed reference TMDS PLL settings
         .FBDIV_SEL(54),     // Sipeed reference TMDS PLL settings
         .ODIV_SEL(2),       // Sipeed reference TMDS PLL settings
+        .DYN_DA_EN("true"),
+        .DUTYDA_SEL("1000"),
+        .DYN_SDIV_SEL(2),
+        .CLKFB_SEL("internal"),
         .DEVICE("GW2AR-18C")
     ) u_hdmi_pll (
         .CLKIN(clk_27m),
@@ -111,6 +115,10 @@ module rPLL #(
     parameter FBDIV_SEL = 54,
     parameter DYN_ODIV_SEL = "false",
     parameter ODIV_SEL = 2,
+    parameter DYN_DA_EN = "true",
+    parameter DUTYDA_SEL = "1000",
+    parameter DYN_SDIV_SEL = 2,
+    parameter CLKFB_SEL = "internal",
     parameter DEVICE = "GW2AR-18C"
 ) (
     output CLKOUT, output CLKOUTP, output CLKOUTD, output CLKOUTD3,
