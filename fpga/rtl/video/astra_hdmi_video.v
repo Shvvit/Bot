@@ -1,5 +1,5 @@
 // ASTRA-OS HDMI/DVI video bring-up for Sipeed Tang Nano 20K.
-// 640x480 @ 60 Hz: 27 MHz -> 126 MHz serial -> 25.2 MHz pixel clock.
+// 1280x720 @ 60 Hz using Sipeed's known-good Tang Nano 20K TMDS PLL setup.
 // The initial screen is a colour-bar diagnostic; the later text desktop will
 // replace only the RGB generator, leaving the verified TMDS/PHY path unchanged.
 module astra_hdmi_video (
@@ -15,9 +15,9 @@ module astra_hdmi_video (
 
     rPLL #(
         .FCLKIN("27"),
-        .IDIV_SEL(2),       // 27 / 3 MHz reference
-        .FBDIV_SEL(13),     // x14 -> 126 MHz
-        .ODIV_SEL(4),       // VCO = 504 MHz
+        .IDIV_SEL(3),       // Sipeed reference TMDS PLL settings
+        .FBDIV_SEL(54),     // Sipeed reference TMDS PLL settings
+        .ODIV_SEL(2),       // Sipeed reference TMDS PLL settings
         .DEVICE("GW2AR-18C")
     ) u_hdmi_pll (
         .CLKIN(clk_27m),
@@ -45,16 +45,16 @@ module astra_hdmi_video (
     end
     wire video_reset = !reset_pipe[3];
 
-    // 640x480 timing, negative sync polarity, standard 800x525 totals.
-    reg [9:0] x = 10'd0;
+    // 1280x720p60 timing, positive sync polarity, standard 1650x750 totals.
+    reg [10:0] x = 11'd0;
     reg [9:0] y = 10'd0;
     always @(posedge pixel_clock) begin
         if (video_reset) begin
-            x <= 10'd0;
+            x <= 11'd0;
             y <= 10'd0;
-        end else if (x == 10'd799) begin
-            x <= 10'd0;
-            if (y == 10'd524)
+        end else if (x == 11'd1649) begin
+            x <= 11'd0;
+            if (y == 10'd749)
                 y <= 10'd0;
             else
                 y <= y + 1'b1;
@@ -63,11 +63,11 @@ module astra_hdmi_video (
         end
     end
 
-    wire active_video = (x < 10'd640) && (y < 10'd480);
-    wire hsync = !((x >= 10'd656) && (x < 10'd752));
-    wire vsync = !((y >= 10'd490) && (y < 10'd492));
+    wire active_video = (x < 11'd1280) && (y < 10'd720);
+    wire hsync = (x >= 11'd1390) && (x < 11'd1430);
+    wire vsync = (y >= 10'd725) && (y < 10'd730);
 
-    // Eight standard colour bars, ordered white through black.
+    // Eight standard colour bars, ordered white through black, 160 pixels each.
     reg [7:0] red;
     reg [7:0] green;
     reg [7:0] blue;
@@ -75,19 +75,19 @@ module astra_hdmi_video (
         red = 8'h00;
         green = 8'h00;
         blue = 8'h00;
-        if (x < 10'd80) begin
+        if (x < 11'd160) begin
             red = 8'hff; green = 8'hff; blue = 8'hff;
-        end else if (x < 10'd160) begin
+        end else if (x < 11'd320) begin
             red = 8'hff; green = 8'hff;
-        end else if (x < 10'd240) begin
+        end else if (x < 11'd480) begin
             green = 8'hff; blue = 8'hff;
-        end else if (x < 10'd320) begin
+        end else if (x < 11'd640) begin
             green = 8'hff;
-        end else if (x < 10'd400) begin
+        end else if (x < 11'd800) begin
             red = 8'hff; blue = 8'hff;
-        end else if (x < 10'd480) begin
+        end else if (x < 11'd960) begin
             red = 8'hff;
-        end else if (x < 10'd560) begin
+        end else if (x < 11'd1120) begin
             blue = 8'hff;
         end
     end
