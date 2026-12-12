@@ -170,10 +170,11 @@ module tb_astra_sdram_axi_e2e;
         if (observed !== 32'h4433_2211)
             $fatal(1, "full-word AXI SDRAM roundtrip failed: %08x", observed);
 
-        axi_write(32'h3000_0004, 32'h8877_6655, 4'b0101);
+        axi_write(32'h3000_0004, 32'h8877_6655, 4'b1111);
+        axi_write(32'h3000_0004, 32'haabb_ccdd, 4'b0101);
         axi_read(32'h3000_0004, observed);
-        if (observed !== 32'h0077_0055)
-            $fatal(1, "AXI byte-strobe roundtrip failed: %08x", observed);
+        if (observed !== 32'h88bb_66dd)
+            $fatal(1, "AXI byte-strobe preservation failed: %08x", observed);
 
         // Last aligned word in the exact 8 MiB aperture.
         axi_write(32'h307f_fffc, 32'hde_ad_be_ef, 4'b1111);
@@ -187,8 +188,8 @@ module tb_astra_sdram_axi_e2e;
         if (observed !== 32'b0)
             $fatal(1, "out-of-range AXI SDRAM read was not zero: %08x", observed);
 
-        if (write_commands != 10)
-            $fatal(1, "expected 10 physical byte writes, got %0d", write_commands);
+        if (write_commands != 14)
+            $fatal(1, "expected 14 physical byte writes, got %0d", write_commands);
         if (read_commands != 12)
             $fatal(1, "expected 12 physical byte reads, got %0d", read_commands);
         if (refresh_commands < 3)
