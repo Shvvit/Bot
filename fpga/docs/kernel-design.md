@@ -7,7 +7,7 @@
 - RV32 machine-mode trap frame, interrupt/exception cause decoding and portable dispatch API.
 - SparrowRV trap-entry assembly that saves all integer registers and mepc/mcause/mtval.
 - Startup assembly, application linker script and minimal freestanding C runtime.
-- Interactive UART shell: help, version, status, memory and led.
+- Interactive UART shell: help, version, status, task diagnostics, arena memory usage and led.
 - Bounded UART0 driver, FPIOA UART routing and active-low GPIO LED driver.
 - Tang Nano 20K board wrapper, pin constraints and 27 MHz timing constraint.
 - Full-SoC RTL simulation of the CPU-issued UART sdram diagnostic against a behavioral SDRAM pin model, including seven locations across banks/rows and the final 8 MiB word.
