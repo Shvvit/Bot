@@ -366,19 +366,19 @@ int astra_shell_execute(astra_shell_t *shell, const char *line, size_t length)
     if (shell_equal(line, command_start, command_end, "desktop") ||
         shell_equal(line, command_start, command_end, "home")) {
         if (pos != length) goto usage;
-        shell_text(shell, "\\033[2J\\033[H");
+        shell_text(shell, "\033[2J\033[H");
         shell_dashboard(shell);
         shell_list_apps(shell);
-        shell_text(shell, " Quick start: run 1 = dashboard, run 6 8 + 5 = calculator.\\n");
-        shell_text(shell, " Use 'help' for all commands.\\n");
+        shell_text(shell, " Quick start: run 1 = dashboard, run 6 8 + 5 = calculator.\n");
+        shell_text(shell, " Use 'help' for all commands.\n");
         return 0;
     }
     if (shell_equal(line, command_start, command_end, "about")) {
         if (pos != length) goto usage;
-        shell_text(shell, "ASTRA-OS 2.0 preview\\n");
-        shell_text(shell, "RV32 softcore on Sipeed Tang Nano 20K.\\n");
-        shell_text(shell, "UART terminal UI; workspace is volatile RAM.\\n");
-        shell_text(shell, "No graphical HDMI desktop or Flash filesystem yet.\\n");
+        shell_text(shell, "ASTRA-OS 2.0 preview\n");
+        shell_text(shell, "RV32 softcore on Sipeed Tang Nano 20K.\n");
+        shell_text(shell, "UART terminal UI; workspace is volatile RAM.\n");
+        shell_text(shell, "No graphical HDMI desktop or Flash filesystem yet.\n");
         return 0;
     }
     if (shell_equal(line, command_start, command_end, "dashboard") ||
