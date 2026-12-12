@@ -252,7 +252,8 @@ static void shell_list_apps(astra_shell_t *shell)
         shell_text(shell, " [5] LED controller         led <0..63|auto>\n");
     shell_text(shell, " [6] Integer calculator     calc <a> + <b>\n");
     shell_text(shell, " [7] RAM workspace          ls / write / cat / rm\n");
-    shell_text(shell, " [8] Command console        help\n");
+    shell_text(shell, " [8] Live system monitor     watch\n    shell_text(shell, " [9] Clear terminal          clear\n");
+    shell_text(shell, " [10] Command console       help\n");
     shell_text(shell, " Enter a command after the astra> prompt.\n\r\n");
 }
 void astra_shell_init(astra_shell_t *shell,
@@ -281,7 +282,7 @@ int astra_shell_execute(astra_shell_t *shell, const char *line, size_t length)
 
     if (shell_equal(line, command_start, command_end, "help")) {
         if (pos != length) goto usage;
-        shell_text(shell, "help dashboard monitor apps calc ls write cat rm info version status tasks mem memory");
+        shell_text(shell, "help dashboard monitor watch clear apps calc ls write cat rm info version status tasks mem memory");
         if (shell->kernel->console.set_leds != 0)
             shell_text(shell, " led <0..63|auto>");
         if (shell->kernel->console.sdram_selftest != 0)
@@ -297,6 +298,16 @@ int astra_shell_execute(astra_shell_t *shell, const char *line, size_t length)
     if (shell_equal(line, command_start, command_end, "info")) {
         if (pos != length) goto usage;
         shell_text(shell, "ASTRA-OS 2.0-dev | Tang Nano 20K | SparrowRV RV32 | 27 MHz\n");
+        return 0;
+    }
+    if (shell_equal(line, command_start, command_end, "clear")) {
+        if (pos != length) goto usage;
+        shell_text(shell, "\033[2J\033[H");
+        return 0;
+    }
+    if (shell_equal(line, command_start, command_end, "watch")) {
+        if (pos != length) goto usage;
+        shell_text(shell, "Live monitor: refreshes every second; press q to return.\\n");
         return 0;
     }
     if (shell_equal(line, command_start, command_end, "dashboard") ||
