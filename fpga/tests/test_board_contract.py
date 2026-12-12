@@ -58,8 +58,18 @@ def main() -> int:
     hdmi_rtl = (ROOT / "fpga/rtl/video/astra_hdmi_video.v").read_text(encoding="utf-8")
     require(r"TLVDS_OBUF", video_rtl,
             "Tang Nano 20K HDMI must use Gowin TLVDS output buffers")
-    require(r"FBDIV_SEL\(13\)", hdmi_rtl,
-            "HDMI PLL must use the Sipeed reference TMDS PLL setup")
+    require(r"IDIV_SEL\(3\)", hdmi_rtl,
+            "HDMI PLL input divider must match Sipeed reference")
+    require(r"FBDIV_SEL\(54\)", hdmi_rtl,
+            "HDMI PLL feedback divider must match Sipeed reference")
+    require(r"ODIV_SEL\(2\)", hdmi_rtl,
+            "HDMI PLL output divider must match Sipeed reference")
+    require(r"DIV_MODE\(\"5\"\)", hdmi_rtl,
+            "HDMI pixel clock must divide serial clock by five")
+    require(r"11'd1649", hdmi_rtl,
+            "HDMI horizontal total must be 1650 pixels")
+    require(r"10'd749", hdmi_rtl,
+            "HDMI vertical total must be 750 lines")
     require(r"astra_hdmi_video\s+u_hdmi_video", TOP,
             "Top-level must instantiate the HDMI video pipeline")
 
