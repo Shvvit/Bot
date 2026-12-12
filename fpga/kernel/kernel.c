@@ -25,7 +25,11 @@ void astra_kernel_init(astra_kernel_t *kernel, const astra_console_ops_t *ops)
     kernel->ticks = 0u;
     kernel->task_count = 0u;
     kernel->current_task = 0u;
-    if (ops != 0) kernel->console = *ops;
+    if (ops != 0) {
+        kernel->console.write = ops->write;
+        kernel->console.set_leds = ops->set_leds;
+        kernel->console.sdram_selftest = ops->sdram_selftest;
+    }
     else {
         kernel->console.write = 0;
         kernel->console.set_leds = 0;
