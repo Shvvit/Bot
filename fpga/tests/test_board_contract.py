@@ -42,21 +42,24 @@ def main() -> int:
             f"{signal} must remain assigned to package pin {pin}",
         )
 
-    hdmi_pins = {
-        "tmds_clock_p": 33, "tmds_clock_n": 34,
-        "tmds_data_p[0]": 35, "tmds_data_n[0]": 36,
-        "tmds_data_p[1]": 37, "tmds_data_n[1]": 38,
-        "tmds_data_p[2]": 39, "tmds_data_n[2]": 40,
+    hdmi_pairs = {
+        "tmds_clock_p": "33,34",
+        "tmds_data_p[0]": "35,36",
+        "tmds_data_p[1]": "37,38",
+        "tmds_data_p[2]": "39,40",
     }
-    for signal, pin in hdmi_pins.items():
-        require(rf'IO_LOC "{re.escape(signal)}" {pin};', CST,
-                f"HDMI signal {signal} must remain on package pin {pin}")
+    for signal, pins in hdmi_pairs.items():
+        require(rf'IO_LOC "{re.escape(signal)}" {re.escape(pins)};', CST,
+                f"HDMI differential signal {signal} must remain on package pins {pins}")
+    for signal in ("tmds_clock_n", "tmds_data_n[0]", "tmds_data_n[1]", "tmds_data_n[2]"):
+        require(rf"\\b{re.escape(signal)}\\b", TOP,
+                f"Complementary HDMI output {signal} is missing from the board wrapper")
     video_rtl = (ROOT / "fpga/rtl/video/astra_dvi_tx.v").read_text(encoding="utf-8")
     hdmi_rtl = (ROOT / "fpga/rtl/video/astra_hdmi_video.v").read_text(encoding="utf-8")
     require(r"TLVDS_OBUF", video_rtl,
             "Tang Nano 20K HDMI must use Gowin TLVDS output buffers")
     require(r"FBDIV_SEL\(13\)", hdmi_rtl,
-            "HDMI PLL must use the validated 126 MHz serial clock setup")
+            "HDMI PLL must use the Sipeed reference TMDS PLL setup")
     require(r"astra_hdmi_video\s+u_hdmi_video", TOP,
             "Top-level must instantiate the HDMI video pipeline")
 
