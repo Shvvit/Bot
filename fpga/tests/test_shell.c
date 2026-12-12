@@ -60,6 +60,12 @@ int main(void)
     assert(strstr(output, "arena_used=8") != 0);
     clear_output();
     clear_output();
+    assert(astra_shell_execute(&shell, "watch", 5u) == 0);
+    assert(strstr(output, "Live monitor") != 0);
+    clear_output();
+    assert(astra_shell_execute(&shell, "clear", 5u) == 0);
+    assert(strstr(output, "\\033[2J") != 0);
+    clear_output();
     assert(astra_shell_execute(&shell, "dashboard", 9u) == 0);
     assert(strstr(output, "ASTRA-OS 2.0") != 0);
     assert(strstr(output, "Uptime ticks : 123") != 0);
@@ -70,7 +76,7 @@ int main(void)
     clear_output();
     assert(astra_shell_execute(&shell, "apps", 4u) == 0);
     assert(strstr(output, "System dashboard") != 0);
-    assert(strstr(output, "Memory diagnostics") != 0);
+    assert(strstr(output, "Memory diagnostics") != 0);\n    assert(strstr(output, "Integer calculator") != 0);\n    assert(strstr(output, "RAM workspace") != 0);\n    assert(strstr(output, "Live system monitor") != 0);
     clear_output();
     assert(astra_shell_execute(&shell, "calc -12 * 3", sizeof("calc -12 * 3") - 1u) == 0);
     assert(strstr(output, "result = -36") != 0);
@@ -126,7 +132,7 @@ int main(void)
     clear_output();
     assert(astra_shell_execute(&shell, "help", 4u) == 0);
     assert(strstr(output, "tasks") != 0);
-    assert(strstr(output, "dashboard") != 0);
+    assert(strstr(output, "dashboard") != 0);\n    assert(strstr(output, "calc") != 0);\n    assert(strstr(output, "write") != 0);
     clear_output();
     assert(astra_shell_execute(&shell, "help extra", 10u) == -1);
     assert(strstr(output, "usage:") != 0);
