@@ -92,6 +92,10 @@ jobs:
         run: |
           iverilog -g2012 -s tb_astra_sdram_init -o /tmp/astra-sdram.vvp fpga/rtl/memory/sdram.v fpga/tests/tb_astra_sdram_init.v
           vvp /tmp/astra-sdram.vvp
+      - name: Simulate SDRAM pin-level byte reads and writes
+        run: |
+          iverilog -g2012 -s tb_astra_sdram_rw -o /tmp/astra-sdram-rw.vvp fpga/rtl/memory/sdram.v fpga/tests/tb_astra_sdram_rw.v
+          vvp /tmp/astra-sdram-rw.vvp
       - name: Simulate AXI-to-SDRAM bridge transactions
         run: |
           iverilog -g2012 -s tb_astra_sdram_axi_bridge -o /tmp/astra-sdram-bridge.vvp fpga/rtl/memory/astra_sdram_axi_bridge.v fpga/tests/tb_astra_sdram_axi_bridge.v

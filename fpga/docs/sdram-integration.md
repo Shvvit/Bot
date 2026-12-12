@@ -20,7 +20,7 @@ Sources:
 
 The upstream controller describes the embedded SDRAM as 2K rows × 256 columns × 4 banks × 32 bits (64 Mbit). Its interface is byte-addressed and transfers one byte per request; it does not overlap requests. It expects a phase-shifted SDRAM clock and a refresh request at least once every approximately 15 microseconds. Its default timing parameters are intended for operation up to 66.7 MHz; ASTRA's initial clock plan uses the board's 27 MHz source and a PLL-generated phase-shifted output.
 
-The CI simulation added in this revision verifies the controller's power-up sequence (PRECHARGE ALL, two AUTO REFRESH commands, MODE REGISTER SET) and its explicit refresh command path. This is a controller-level digital simulation, not a physical SDRAM test or proof of timing closure.
+The CI simulations verify the controller's power-up sequence (PRECHARGE ALL, two AUTO REFRESH commands, MODE REGISTER SET), explicit refresh, and byte-level READ/WRITE pin transactions against a behavioral SDR SDRAM model. The model checks DQM byte masks, CAS-latency-2 reads, bank/row/column addressing and accesses at the top of the 8 MiB range. This is a digital behavioral simulation, not a physical SDRAM test or proof of electrical timing on the board.
 
 ## CPU integration design and current status
 
@@ -43,5 +43,6 @@ The bridge regression and standalone controller tests pass in CI. The top-level 
 - [ ] Verify the bridge regression in GitHub Actions.
 - [ ] Generate and verify the PLL's 180-degree phase-shifted clock in the ASTRA Gowin build.
 - [x] Integrate the bridge into SparrowRV slave 3 and connect the board SDRAM pins through a reproducible patch and PLL wrapper.
-- [ ] Add a full behavioral SDRAM model and SoC-level read/write regression.
+- [x] Add a behavioral SDRAM pin model and controller-level byte read/write regression.
+- [ ] Add an SoC-level AXI-to-physical-SDRAM read/write regression.
 - [ ] Add memory-test firmware and physical board validation.
