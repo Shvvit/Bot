@@ -60,6 +60,18 @@ int main(void)
     assert(strstr(output, "arena_used=8") != 0);
     clear_output();
     clear_output();
+    assert(astra_shell_execute(&shell, "dashboard", 9u) == 0);
+    assert(strstr(output, "ASTRA-OS 2.0") != 0);
+    assert(strstr(output, "Uptime ticks : 123") != 0);
+    assert(strstr(output, "Heap used") != 0);
+    clear_output();
+    assert(astra_shell_execute(&shell, "monitor", 7u) == 0);
+    assert(strstr(output, "Active tasks") != 0);
+    clear_output();
+    assert(astra_shell_execute(&shell, "apps", 4u) == 0);
+    assert(strstr(output, "System dashboard") != 0);
+    assert(strstr(output, "Memory diagnostics") != 0);
+    clear_output();
     sdram_result = 0;
     assert(astra_shell_execute(&shell, "sdram", 5u) == 0);
     assert(strstr(output, "SDRAM self-test PASS") != 0);
@@ -83,7 +95,7 @@ int main(void)
     assert(strstr(output, "usage:") != 0);
     clear_output();
     assert(astra_shell_execute(&shell, "help", 4u) == 0);
-    assert(strstr(output, "tasks") != 0);
+    assert(strstr(output, "tasks") != 0);\n    assert(strstr(output, "dashboard") != 0);
     clear_output();
     assert(astra_shell_execute(&shell, "help extra", 10u) == -1);
     assert(strstr(output, "usage:") != 0);
