@@ -28,7 +28,8 @@ This is the first-board bring-up release, not a general-purpose desktop OS. A re
 
 ## Physical board acceptance — mandatory
 
-- [ ] Program the exact release .fs on a Tang Nano 20K.
+- [x] Add a cross-platform programmer script that defaults to volatile SRAM and requires explicit --flash for persistent configuration.
+- [ ] Program the exact release .fs on a Tang Nano 20K using volatile SRAM first.
 - [ ] Confirm stable boot banner and shell prompt over USB UART at 115200 baud.
 - [ ] Run help, info, status, mem, led 63, led 0, and led auto.
 - [ ] Observe all six LEDs and heartbeat on the physical board.
