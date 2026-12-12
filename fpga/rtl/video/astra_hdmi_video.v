@@ -123,4 +123,25 @@ module TLVDS_OBUF (input I, output O, output OB);
     assign O = I;
     assign OB = ~I;
 endmodule
+module rPLL #(
+    parameter FCLKIN = "27",
+    parameter DYN_IDIV_SEL = "false",
+    parameter IDIV_SEL = 2,
+    parameter DYN_FBDIV_SEL = "false",
+    parameter FBDIV_SEL = 13,
+    parameter DYN_ODIV_SEL = "false",
+    parameter ODIV_SEL = 4,
+    parameter DEVICE = "GW2AR-18C"
+) (
+    output CLKOUT, output CLKOUTP, output CLKOUTD, output CLKOUTD3,
+    output LOCK, input CLKIN, input CLKFB, input RESET, input RESET_P,
+    input [5:0] FBDSEL, input [5:0] IDSEL, input [5:0] ODSEL,
+    input [3:0] DUTYDA, input [3:0] PSDA, input [3:0] FDLY
+);
+    assign CLKOUT = CLKIN;
+    assign CLKOUTP = 1'b0;
+    assign CLKOUTD = 1'b0;
+    assign CLKOUTD3 = 1'b0;
+    assign LOCK = 1'b1;
+endmodule
 `endif
