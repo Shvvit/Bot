@@ -224,7 +224,7 @@ static void shell_dashboard(astra_shell_t *shell)
     shell_text(shell, "| CPU   : SparrowRV / RV32                         |\n");
     shell_text(shell, "| Clock : 27 MHz                                   |\n");
     shell_text(shell, "+--------------------------------------------------+\n");
-    shell_text(shell, "| Uptime ticks : ");
+    shell_text(shell, "| Scheduler ticks: ");
     shell_u32(shell, shell->kernel->ticks);
     shell_text(shell, "\n| Active tasks : ");
     shell_u32(shell, shell->kernel->task_count);
