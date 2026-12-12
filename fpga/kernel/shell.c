@@ -56,6 +56,34 @@ static int parse_led_mask(const char *line, size_t length, size_t *pos,
     *mask = value;
     return 0;
 }
+static const char *shell_task_state(astra_task_state_t state)
+{
+    switch (state) {
+    case ASTRA_TASK_READY: return "READY";
+    case ASTRA_TASK_BLOCKED: return "BLOCKED";
+    case ASTRA_TASK_UNUSED: return "UNUSED";
+    default: return "INVALID";
+    }
+}
+static void shell_list_tasks(astra_shell_t *shell)
+{
+    uint32_t i;
+    uint32_t listed = 0u;
+    for (i = 0u; i < ASTRA_MAX_TASKS; ++i) {
+        const astra_task_t *task = &shell->kernel->tasks[i];
+        if (task->state == ASTRA_TASK_UNUSED) continue;
+        shell_u32(shell, i);
+        shell_text(shell, ": ");
+        shell_text(shell, task->name);
+        shell_text(shell, " ");
+        shell_text(shell, shell_task_state(task->state));
+        shell_text(shell, " runs=");
+        shell_u32(shell, task->runs);
+        shell_text(shell, "\n");
+        ++listed;
+    }
+    if (listed == 0u) shell_text(shell, "no active tasks\n");
+}
 void astra_shell_init(astra_shell_t *shell,
                       const astra_kernel_t *kernel,
                       const astra_arena_t *arena)
@@ -77,7 +105,7 @@ int astra_shell_execute(astra_shell_t *shell, const char *line, size_t length)
 
     if (shell_equal(line, command_start, command_end, "help")) {
         if (pos != length) goto usage;
-        shell_text(shell, "help info version status mem memory");
+        shell_text(shell, "help info version status tasks mem memory");
         if (shell->kernel->console.set_leds != 0)
             shell_text(shell, " led <0..63|auto>");
         if (shell->kernel->console.sdram_selftest != 0)
@@ -102,6 +130,11 @@ int astra_shell_execute(astra_shell_t *shell, const char *line, size_t length)
         shell_text(shell, " tasks=");
         shell_u32(shell, shell->kernel->task_count);
         shell_text(shell, "\n");
+        return 0;
+    }
+    if (shell_equal(line, command_start, command_end, "tasks")) {
+        if (pos != length) goto usage;
+        shell_list_tasks(shell);
         return 0;
     }
     if (shell_equal(line, command_start, command_end, "memory") ||
@@ -142,6 +175,6 @@ int astra_shell_execute(astra_shell_t *shell, const char *line, size_t length)
     shell_text(shell, "unknown command; try help\n");
     return -1;
 usage:
-    shell_text(shell, "usage: help | info | version | status | mem | memory | led <0..63|auto> | sdram\n");
+    shell_text(shell, "usage: help | info | version | status | tasks | mem | memory | led <0..63|auto> | sdram\n");
     return -1;
 }
