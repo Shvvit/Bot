@@ -94,6 +94,8 @@ static void astra_shell_task(void *context)
     static int input_overflow;
     static int monitor_mode;
     static uint32_t next_monitor_refresh;
+    static char last_command[64];
+    static size_t last_command_length;
     uint8_t ch;
     (void)context;
 
@@ -135,7 +137,20 @@ static void astra_shell_task(void *context)
             monitor_mode = 1;
             next_monitor_refresh = astra_read_mtime();
             astra_console_write(started, (uint32_t)(sizeof(started) - 1u));
+        } else if (input_length == 2u && input_line[0] == '!' &&
+                   input_line[1] == '!' && last_command_length != 0u) {
+            size_t i;
+            for (i = 0u; i < last_command_length; ++i)
+                input_line[i] = last_command[i];
+            input_length = last_command_length;
+            astra_console_write(input_line, (uint32_t)input_length);
+            astra_console_write("\r\n", 2u);
+            (void)astra_shell_execute(&shell, input_line, input_length);
         } else if (input_length != 0u) {
+            size_t i;
+            last_command_length = input_length;
+            for (i = 0u; i < input_length; ++i) last_command[i] = input_line[i];
+            last_command[last_command_length] = '\0';
             (void)astra_shell_execute(&shell, input_line, input_length);
         }
         input_length = 0u;
