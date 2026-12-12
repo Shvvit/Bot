@@ -27,8 +27,8 @@ def main() -> None:
         bitstream = Path(directory) / "test.fs"
         bitstream.write_bytes(b"ASTRA")
         assert MODULE.sha256_file(bitstream) == (
-            "c4a2a3b8c5a5a2c2d7a3d8b8b2d5a5c2c6f7a3f4e3b2a1c0d9e8f7a6b5c4d3e2"
-        ) or len(MODULE.sha256_file(bitstream)) == 64
+            "8a0f34a157de5c12cea1388a1f1e70ffb1087b841d88b6ad3680e06ed6040c3d"
+        )
     print("Tang Nano 20K programmer tests: PASS")
 
 
