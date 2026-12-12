@@ -9,7 +9,7 @@ This is the first-board bring-up release, not a general-purpose desktop OS. A re
 - [x] Build freestanding RV32 firmware and a complete initialized IRAM image.
 - [x] Run GCC and Clang host tests with strict warnings and sanitizers.
 - [x] Compile the integrated SparrowRV SoC and Tang Nano 20K top-level in CI.
-- [ ] Complete the current Gowin synthesis/place/route/pack workflow and inspect the uploaded .fs bitstream and timing/resource reports.
+- [x] Complete Gowin synthesis/place/route/pack in CI and publish the .fs bitstream plus timing/resource reports.
 - [x] Generate an artifact manifest with source commit, tool versions, UTC build time and SHA-256 checksums for the bitstream and IRAM image.
 - [ ] Archive the exact source commit, tool versions, bitstream SHA-256 and release notes with the physical-board acceptance evidence.
 
@@ -37,6 +37,7 @@ This is the first-board bring-up release, not a general-purpose desktop OS. A re
 - [ ] Perform a sustained SDRAM stress test with address, walking-bit, alternating and pseudo-random patterns.
 - [ ] Review the SDRAM clock phase, pin timing, constraints and board-level margins against the actual SDRAM datasheet.
 - [ ] Confirm reset recovery and repeatable boot after power cycling.
+- [ ] Only after volatile SRAM validation, program QSPI flash and confirm automatic ASTRA boot after complete power removal and reconnection.
 
 ## Scope boundaries
 
