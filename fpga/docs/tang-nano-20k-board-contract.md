@@ -7,12 +7,11 @@ The ASTRA wrapper and constraints use the Tang Nano 20K schematic and Sipeed's o
 | Signal | Gowin package pin | Meaning |
 |---|---:|---|
 | `clk_27m` | 4 | 27 MHz board clock |
-| `resetn` | 88 | KEY1 active-low reset; pulled high when released, low while pressed |
 | `fpioa[0]` | 69 | UART TX to the onboard BL616 UART RX |
 | `fpioa[1]` | 70 | UART RX from the onboard BL616 UART TX |
 | `fpioa[2]` through `fpioa[7]` | 15 through 20 | Six active-low onboard user LEDs |
 
-The official board schematic labels the UART connections `PIN69_SYS_TX` and `PIN70_SYS_RX`. The top-level passes active-low `resetn` directly to SparrowRV's `hard_rst_n`. The board wiki identifies the BL616 as the onboard FPGA JTAG and USB-to-UART debugger. The SDC file defines the 27 MHz input clock.
+The official board schematic labels the UART connections `PIN69_SYS_TX` and `PIN70_SYS_RX`. Pin 88 is the S1 user button and is active-high; it is not a reset pin. The wrapper generates CPU reset from PLL lock and does not connect S1 to reset. The board wiki identifies the BL616 as the onboard FPGA JTAG and USB-to-UART debugger. The SDC file defines the 27 MHz input clock.
 
 ## FPIOA route required before UART use
 
