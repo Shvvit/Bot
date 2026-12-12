@@ -350,7 +350,7 @@ int astra_shell_execute(astra_shell_t *shell, const char *line, size_t length)
     }
     if (shell_equal(line, command_start, command_end, "info")) {
         if (pos != length) goto usage;
-        shell_text(shell, "ASTRA-OS 2.0-dev | Tang Nano 20K | SparrowRV RV32 | 27 MHz\n");
+        shell_text(shell, "ASTRA-OS 2.0-dev | Tang Nano 20K | SparrowRV RV32 | HDMI 720p60\n");
         return 0;
     }
     if (shell_equal(line, command_start, command_end, "clear")) {
@@ -377,8 +377,9 @@ int astra_shell_execute(astra_shell_t *shell, const char *line, size_t length)
         if (pos != length) goto usage;
         shell_text(shell, "ASTRA-OS 2.0 preview\n");
         shell_text(shell, "RV32 softcore on Sipeed Tang Nano 20K.\n");
-        shell_text(shell, "UART terminal UI; workspace is volatile RAM.\n");
-        shell_text(shell, "No graphical HDMI desktop or Flash filesystem yet.\n");
+        shell_text(shell, "UART command terminal; HDMI 720p60 graphical status desktop.\n");
+        shell_text(shell, "HDMI dashboard is static; workspace is volatile RAM.\n");
+        shell_text(shell, "No persistent Flash filesystem or Flash writes.\n");
         return 0;
     }
     if (shell_equal(line, command_start, command_end, "dashboard") ||
