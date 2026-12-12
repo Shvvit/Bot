@@ -51,7 +51,8 @@ def main() -> int:
     require(r"registers\[ASTRA_UART_REG_BAUD\] == 234u", UART_TEST,
             "UART divider test must expect 27 MHz / 115200")
     require(r"input\s+wire\s+clk_27m", TOP, "Top-level clock port changed")
-    require(r"input\s+wire\s+resetn", TOP, "Top-level reset port changed")
+    if re.search(r"input\s+wire\s+resetn", TOP):
+        raise AssertionError("S1 must not be wired as an active-low reset")
     require(r"inout\s+wire\s+\[7:0\]\s+fpioa", TOP,
             "Top-level FPIOA must expose only the eight board-routed pins")
     require(r"\.fpioa\s*\(fpioa\)", TOP,
