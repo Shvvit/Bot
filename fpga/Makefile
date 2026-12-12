@@ -37,12 +37,12 @@ build/test_io: platform/sparrowrv/io.c platform/sparrowrv/fpioa.c tests/test_io.
 	mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) platform/sparrowrv/io.c platform/sparrowrv/fpioa.c tests/test_io.c -o $@
 
-build/astra.elf: arch/riscv/start.s arch/riscv/trap_entry.S linker/sparrowrv.ld kernel/kernel.c kernel/memory.c kernel/trap.c kernel/shell.c kernel/heartbeat.c platform/sparrowrv/uart.c platform/sparrowrv/fpioa.c platform/sparrowrv/io.c platform/sparrowrv/boot.c
+build/astra.elf: arch/riscv/start.s arch/riscv/trap_entry.S linker/sparrowrv.ld kernel/kernel.c kernel/memory.c kernel/trap.c kernel/shell.c kernel/heartbeat.c platform/sparrowrv/uart.c platform/sparrowrv/fpioa.c platform/sparrowrv/io.c platform/sparrowrv/sdram.c platform/sparrowrv/boot.c
 	mkdir -p build
 	$(RISCV_CC) $(RISCV_FLAGS) -nostdlib -Wl,-T,linker/sparrowrv.ld -Wl,--gc-sections -Wl,-Map,build/astra.map \
 		arch/riscv/start.s arch/riscv/trap_entry.S \
 		kernel/kernel.c kernel/memory.c kernel/trap.c kernel/shell.c kernel/heartbeat.c \
-		platform/sparrowrv/uart.c platform/sparrowrv/fpioa.c platform/sparrowrv/io.c platform/sparrowrv/boot.c \
+		platform/sparrowrv/uart.c platform/sparrowrv/fpioa.c platform/sparrowrv/io.c platform/sparrowrv/sdram.c platform/sparrowrv/boot.c \
 		-lgcc -o $@
 
 build/astra-iram.hex: build/astra.elf tools/elf_to_iram_hex.py

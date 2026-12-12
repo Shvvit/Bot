@@ -23,7 +23,7 @@ static void capture_leds(uint32_t mask) { panic_led_mask = mask; }
 int main(void)
 {
     astra_kernel_t kernel;
-    astra_console_ops_t ops = {capture_write, capture_leds};
+    astra_console_ops_t ops = {capture_write, capture_leds, 0};
     astra_kernel_init(&kernel, 0);
     assert(kernel.task_count == 0u);
     assert(astra_task_create(&kernel, "sensor", task_a, 0) == 0);

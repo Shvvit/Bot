@@ -73,6 +73,10 @@ def main() -> int:
             "PLL output divider must produce the 27 MHz system clock")
     require(r"\.FREQ\(27_000_000\)", SDRAM_PATCH,
             "SDRAM controller timing must match the 27 MHz PLL output")
+    require(r"ASTRA_SPARROWRV_SDRAM_BASE\s+UINT32_C\(0x30000000\)", MAP,
+            "SDRAM diagnostic base must match SparrowRV slave 3")
+    require(r"ASTRA_SPARROWRV_SDRAM_SIZE\s+UINT32_C\(0x00800000\)", MAP,
+            "SDRAM diagnostic size must be exactly 8 MiB")
 
     print("ASTRA Tang Nano 20K board contract: PASS")
     return 0

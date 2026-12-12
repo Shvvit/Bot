@@ -34,6 +34,10 @@ The bridge services pending refreshes on a 400-cycle interval at 27 MHz (about 1
 
 The bridge regression and standalone controller tests pass in CI. The top-level exports the dedicated SDRAM pins and uses a PLL-generated 180-degree phase-shifted clock. The PLL is configured for IDIV=2, FBDIV=2, ODIV=32: 9 MHz PFD, 864 MHz VCO, and 27 MHz system/SDRAM clock. Do not change the kernel linker script or claim the 8 MiB is physically validated until integrated synthesis/place-and-route, timing review, a full SDRAM behavioral model, and a physical board memory test pass.
 
+## Firmware diagnostic
+
+The UART shell command `sdram` performs a destructive seven-word self-test at reserved scratch addresses: the first two words, a new row, each of the four banks, and the final aligned word in the 8 MiB window. It writes distinct patterns, issues a RISC-V I/O fence, and reads them back. The kernel heap remains in the existing on-chip SRAM; this diagnostic does not move allocations into external memory. A passing RTL simulation is not a substitute for running this command on the physical board.
+
 ## Current status
 
 - [x] Confirmed board SDRAM capacity and dedicated Gowin port names from vendor documentation/examples.

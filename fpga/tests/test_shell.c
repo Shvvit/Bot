@@ -5,6 +5,7 @@
 static char output[512];
 static size_t output_length;
 static uint32_t last_led_mask = 0xffffffffu;
+static int sdram_result;
 static void capture_write(const char *data, uint32_t length)
 {
     uint32_t i;
@@ -13,13 +14,14 @@ static void capture_write(const char *data, uint32_t length)
     output[output_length] = '\0';
 }
 static void capture_leds(uint32_t mask) { last_led_mask = mask; }
+static int capture_sdram(void) { return sdram_result; }
 static void clear_output(void) { output_length = 0u; output[0] = '\0'; }
 int main(void)
 {
     astra_kernel_t kernel;
     astra_arena_t arena;
     astra_shell_t shell;
-    astra_console_ops_t ops = {capture_write, capture_leds};
+    astra_console_ops_t ops = {capture_write, capture_leds, capture_sdram};
     unsigned char memory[64];
     astra_kernel_init(&kernel, &ops);
     kernel.ticks = 123u;
@@ -42,6 +44,14 @@ int main(void)
     clear_output();
     assert(astra_shell_execute(&shell, "mem", 3u) == 0);
     assert(strstr(output, "arena_free=") != 0);
+    clear_output();
+    sdram_result = 0;
+    assert(astra_shell_execute(&shell, "sdram", 5u) == 0);
+    assert(strstr(output, "SDRAM self-test PASS") != 0);
+    clear_output();
+    sdram_result = 4;
+    assert(astra_shell_execute(&shell, "sdram", 5u) == -1);
+    assert(strstr(output, "FAIL at location 4") != 0);
     clear_output();
     assert(astra_shell_execute(&shell, "led 63", 6u) == 0);
     assert(last_led_mask == 63u);
