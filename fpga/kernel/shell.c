@@ -84,6 +84,137 @@ static void shell_list_tasks(astra_shell_t *shell)
     }
     if (listed == 0u) shell_text(shell, "no active tasks\n");
 }
+static int shell_parse_i32(const char *line, size_t length, size_t *pos, int32_t *value)
+{
+    uint32_t magnitude = 0u, limit;
+    int negative = 0;
+    size_t start;
+    if (*pos < length && (line[*pos] == '-' || line[*pos] == '+')) {
+        negative = line[*pos] == '-'; ++*pos;
+    }
+    start = *pos;
+    limit = negative ? 2147483648u : 2147483647u;
+    while (*pos < length && line[*pos] >= '0' && line[*pos] <= '9') {
+        uint32_t digit = (uint32_t)(line[*pos] - '0');
+        if (magnitude > (limit - digit) / 10u) return -1;
+        magnitude = magnitude * 10u + digit; ++*pos;
+    }
+    if (*pos == start) return -1;
+    if (negative) *value = magnitude == 2147483648u ? (-2147483647 - 1) : -(int32_t)magnitude;
+    else *value = (int32_t)magnitude;
+    return 0;
+}
+static void shell_i32(astra_shell_t *shell, int32_t value)
+{
+    uint32_t magnitude;
+    if (value < 0) { shell_text(shell, "-"); magnitude = (uint32_t)(-(value + 1)) + 1u; }
+    else magnitude = (uint32_t)value;
+    shell_u32(shell, magnitude);
+}
+static int shell_valid_name(const char *line, size_t start, size_t end)
+{
+    size_t i;
+    if (start == end || end - start >= ASTRA_WORKSPACE_NAME) return 0;
+    for (i = start; i < end; ++i) {
+        char ch = line[i];
+        if (!((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') ||
+              (ch >= '0' && ch <= '9') || ch == '_' || ch == '-')) return 0;
+    }
+    return 1;
+}
+static int shell_find_file(astra_shell_t *shell, const char *line, size_t start, size_t end)
+{
+    uint32_t i; size_t length = end - start;
+    for (i = 0u; i < ASTRA_WORKSPACE_FILES; ++i) {
+        size_t j = 0u;
+        if (shell->files[i].used == 0u) continue;
+        while (j < length && shell->files[i].name[j] == line[start + j]) ++j;
+        if (j == length && shell->files[i].name[j] == '\0') return (int)i;
+    }
+    return -1;
+}
+static void shell_list_files(astra_shell_t *shell)
+{
+    uint32_t i, count = 0u;
+    shell_text(shell, "RAM workspace (volatile; cleared on reboot)\n");
+    for (i = 0u; i < ASTRA_WORKSPACE_FILES; ++i) {
+        size_t n = 0u;
+        if (shell->files[i].used == 0u) continue;
+        while (n < ASTRA_WORKSPACE_TEXT && shell->files[i].text[n] != '\0') ++n;
+        shell_text(shell, "  "); shell_text(shell, shell->files[i].name);
+        shell_text(shell, "  "); shell_u32(shell, (uint32_t)n); shell_text(shell, " bytes\n");
+        ++count;
+    }
+    if (count == 0u) shell_text(shell, "  (empty)\n");
+}
+static int shell_calculate(astra_shell_t *shell, const char *line, size_t length, size_t pos)
+{
+    int32_t left, right; int64_t result; char op;
+    if (shell_parse_i32(line, length, &pos, &left) != 0) goto usage;
+    skip_spaces(line, length, &pos);
+    if (pos >= length) goto usage;
+    op = line[pos++];
+    if (op != '+' && op != '-' && op != '*' && op != '/') goto usage;
+    skip_spaces(line, length, &pos);
+    if (shell_parse_i32(line, length, &pos, &right) != 0) goto usage;
+    skip_spaces(line, length, &pos);
+    if (pos != length) goto usage;
+    if (op == '+') result = (int64_t)left + right;
+    else if (op == '-') result = (int64_t)left - right;
+    else if (op == '*') result = (int64_t)left * right;
+    else {
+        if (right == 0) { shell_text(shell, "calculator: division by zero\n"); return -1; }
+        result = (int64_t)left / right;
+    }
+    if (result > 2147483647LL || result < -2147483648LL) {
+        shell_text(shell, "calculator: 32-bit integer overflow\n"); return -1;
+    }
+    shell_text(shell, "result = "); shell_i32(shell, (int32_t)result); shell_text(shell, "\n");
+    return 0;
+usage:
+    shell_text(shell, "usage: calc <integer> <+|-|*|/> <integer>\n"); return -1;
+}
+static int shell_workspace_command(astra_shell_t *shell, const char *line, size_t length, size_t pos, int operation)
+{
+    size_t name_start = pos, name_end, text_length, i;
+    int slot; uint32_t free_slot = ASTRA_WORKSPACE_FILES;
+    while (pos < length && line[pos] != ' ' && line[pos] != '\t') ++pos;
+    name_end = pos;
+    if (!shell_valid_name(line, name_start, name_end)) goto usage;
+    skip_spaces(line, length, &pos);
+    slot = shell_find_file(shell, line, name_start, name_end);
+    if (operation == 1) {
+        text_length = length - pos;
+        if (text_length >= ASTRA_WORKSPACE_TEXT) {
+            shell_text(shell, "workspace: text too long (max 95 bytes)\n"); return -1;
+        }
+        if (slot < 0) {
+            for (i = 0u; i < ASTRA_WORKSPACE_FILES; ++i)
+                if (shell->files[i].used == 0u) { free_slot = (uint32_t)i; break; }
+            if (free_slot == ASTRA_WORKSPACE_FILES) {
+                shell_text(shell, "workspace: no free file slots\n"); return -1;
+            }
+            slot = (int)free_slot;
+        }
+        for (i = 0u; i < name_end - name_start; ++i) shell->files[slot].name[i] = line[name_start + i];
+        shell->files[slot].name[name_end - name_start] = '\0';
+        for (i = 0u; i < text_length; ++i) shell->files[slot].text[i] = line[pos + i];
+        shell->files[slot].text[text_length] = '\0';
+        shell->files[slot].used = 1u;
+        shell_text(shell, "saved in RAM: "); shell_text(shell, shell->files[slot].name); shell_text(shell, "\n");
+        return 0;
+    }
+    if (pos != length) goto usage;
+    if (slot < 0) { shell_text(shell, "workspace: file not found\n"); return -1; }
+    if (operation == 2) { shell_text(shell, shell->files[slot].text); shell_text(shell, "\n"); return 0; }
+    shell->files[slot].used = 0u; shell->files[slot].name[0] = '\0'; shell->files[slot].text[0] = '\0';
+    shell_text(shell, "deleted from RAM\n"); return 0;
+usage:
+    if (operation == 1) shell_text(shell, "usage: write <name> <text>\n");
+    else if (operation == 2) shell_text(shell, "usage: cat <name>\n");
+    else shell_text(shell, "usage: rm <name>\n");
+    return -1;
+}
 static void shell_dashboard(astra_shell_t *shell)
 {
     shell_text(shell, "\r\n+--------------------------------------------------+\n");
@@ -119,7 +250,9 @@ static void shell_list_apps(astra_shell_t *shell)
         shell_text(shell, " [4] SDRAM self-test        sdram\n");
     if (shell->kernel->console.set_leds != 0)
         shell_text(shell, " [5] LED controller         led <0..63|auto>\n");
-    shell_text(shell, " [6] Command console        help\n");
+    shell_text(shell, " [6] Integer calculator     calc <a> + <b>\n");
+    shell_text(shell, " [7] RAM workspace          ls / write / cat / rm\n");
+    shell_text(shell, " [8] Command console        help\n");
     shell_text(shell, " Enter a command after the astra> prompt.\n\r\n");
 }
 void astra_shell_init(astra_shell_t *shell,
@@ -129,6 +262,11 @@ void astra_shell_init(astra_shell_t *shell,
     if (shell == 0) return;
     shell->kernel = kernel;
     shell->arena = arena;
+    { uint32_t i; for (i = 0u; i < ASTRA_WORKSPACE_FILES; ++i) {
+        shell->files[i].used = 0u;
+        shell->files[i].name[0] = '\0';
+        shell->files[i].text[0] = '\0';
+    } }
 }
 int astra_shell_execute(astra_shell_t *shell, const char *line, size_t length)
 {
@@ -143,7 +281,7 @@ int astra_shell_execute(astra_shell_t *shell, const char *line, size_t length)
 
     if (shell_equal(line, command_start, command_end, "help")) {
         if (pos != length) goto usage;
-        shell_text(shell, "help dashboard monitor apps info version status tasks mem memory");
+        shell_text(shell, "help dashboard monitor apps calc ls write cat rm info version status tasks mem memory");
         if (shell->kernel->console.set_leds != 0)
             shell_text(shell, " led <0..63|auto>");
         if (shell->kernel->console.sdram_selftest != 0)
@@ -172,6 +310,18 @@ int astra_shell_execute(astra_shell_t *shell, const char *line, size_t length)
         shell_list_apps(shell);
         return 0;
     }
+    if (shell_equal(line, command_start, command_end, "calc"))
+        return shell_calculate(shell, line, length, pos);
+    if (shell_equal(line, command_start, command_end, "ls")) {
+        if (pos != length) goto usage;
+        shell_list_files(shell); return 0;
+    }
+    if (shell_equal(line, command_start, command_end, "write"))
+        return shell_workspace_command(shell, line, length, pos, 1);
+    if (shell_equal(line, command_start, command_end, "cat"))
+        return shell_workspace_command(shell, line, length, pos, 2);
+    if (shell_equal(line, command_start, command_end, "rm"))
+        return shell_workspace_command(shell, line, length, pos, 3);
     if (shell_equal(line, command_start, command_end, "status")) {
         if (pos != length) goto usage;
         shell_text(shell, "ticks=");
@@ -232,6 +382,6 @@ int astra_shell_execute(astra_shell_t *shell, const char *line, size_t length)
     shell_text(shell, "unknown command; try help\n");
     return -1;
 usage:
-    shell_text(shell, "usage: help | info | version | status | tasks | mem | memory | led <0..63|auto> | sdram\n");
+    shell_text(shell, "usage: help | dashboard | apps | calc | ls | write | cat | rm | info | version | status | tasks | mem | led | sdram\n");
     return -1;
 }
