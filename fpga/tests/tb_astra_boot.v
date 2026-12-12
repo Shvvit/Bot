@@ -27,7 +27,6 @@ module tb_astra_boot;
 
     astra_tang_nano_20k_top dut (
         .clk_27m(clk_27m),
-        .resetn(resetn),
         .fpioa(fpioa),
         .O_sdram_clk(sdram_clk), .O_sdram_cke(sdram_cke),
         .O_sdram_cs_n(sdram_cs_n), .O_sdram_cas_n(sdram_cas_n),
