@@ -22,7 +22,7 @@ static astra_shell_t shell;
 static astra_sparrowrv_io_t board_io;
 static astra_heartbeat_t heartbeat;
 static volatile uint32_t led_override;
-static char input_line[64];
+static char input_line[128];
 
 extern unsigned char __heap_start[];
 extern unsigned char __heap_end[];
@@ -94,7 +94,7 @@ static void astra_shell_task(void *context)
     static int input_overflow;
     static int monitor_mode;
     static uint32_t next_monitor_refresh;
-    static char last_command[64];
+    static char last_command[128];
     static size_t last_command_length;
     uint8_t ch;
     (void)context;
