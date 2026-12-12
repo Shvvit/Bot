@@ -24,7 +24,7 @@ This is the first-board bring-up release, not a general-purpose desktop OS. A re
 - [x] CPU-issued seven-location SDRAM diagnostic against the behavioral SDRAM model.
 - [x] Verify leading/trailing whitespace, malformed shell commands and numeric overflow in host tests.
 - [x] Verify overlong UART lines are discarded whole and the shell remains responsive in integrated SoC simulation.
-- [ ] Add UART peripheral framing/parity error reporting if supported by the selected SparrowRV UART hardware.
+- [x] Inspect the pinned UART RTL: it has no framing/parity/overrun status flags; document this hardware limitation for 1.0 rather than claiming unsupported error reporting.
 
 ## Physical board acceptance — mandatory
 

@@ -36,10 +36,10 @@ SparrowRV is pinned as a Git submodule. The reference memory map is documented i
 
 ## Next milestones
 
-1. Reproduce the SparrowRV boot/ISP image and combine it with the ASTRA application in the IRAM initialization file.
-2. Create the complete Gowin project, then synthesize and place-and-route against the 27 MHz board timing constraint.
-3. Simulate reset, UART TX/RX, GPIO LED mapping and shell input.
-4. Program the board and verify the boot banner, interactive shell and six LEDs physically.
-5. Run the existing seven-location sdram diagnostic on the physical board and review SDRAM timing margins.
-6. Complete release packaging, versioning and reproducible artifact checks.
-7. Only then add timer preemption, microSD storage and bot-link protocol.
+1. Complete the latest exact-commit Gowin build, inspect its .fs artifact, timing/resource report and SHA-256 manifest.
+2. Program the board into volatile FPGA SRAM first; verify the UART boot banner, shell prompt, command handling, six LEDs and heartbeat.
+3. Run the seven-location SDRAM diagnostic repeatedly on the physical board, then perform sustained address/data-pattern testing and review SDRAM timing margins.
+4. Record board revision, programmer version, source commit, bitstream hash and serial test output.
+5. Tag ASTRA-OS 1.0 only after every mandatory item in release-1.0-checklist.md has physical evidence.
+
+Preemptive timer interrupts, microSD filesystem, HDMI and bot-link networking are post-1.0 work.

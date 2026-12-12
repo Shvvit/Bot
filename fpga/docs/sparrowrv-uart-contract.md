@@ -42,3 +42,8 @@ Do not infer physical pin numbers from the FPIOA logical function IDs.
 ## Driver safety
 
 ASTRA's host-testable UART driver uses the register offsets and status bits above. Blocking transmit has a finite poll limit and reports timeout instead of hanging the kernel forever. Host tests validate register-level driver behavior; they do not prove that the board pins are routed or that the physical UART works.
+
+
+## Receive error reporting limitation
+
+The pinned UART RTL exposes only TX-busy and RX-ready status bits. Its receiver samples the start/data-bit sequence and raises RX-ready after the final data bit; it does not expose framing-error, parity-error or overrun flags, and it does not validate the stop bit. The ASTRA driver therefore cannot report those error classes without changing the UART peripheral RTL and its register contract. For the first 1.0 board release, use the documented 8-N-1 link and treat malformed/framing-error detection as a known limitation, not as a driver feature.
