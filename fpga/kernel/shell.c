@@ -308,7 +308,7 @@ int astra_shell_execute(astra_shell_t *shell, const char *line, size_t length)
     }
     if (shell_equal(line, command_start, command_end, "watch")) {
         if (pos != length) goto usage;
-        shell_text(shell, "Live monitor: refreshes every second; press q to return.\\n");
+        shell_text(shell, "Live monitor: refreshes every second; press q to return.\n");
         return 0;
     }
     if (shell_equal(line, command_start, command_end, "dashboard") ||
