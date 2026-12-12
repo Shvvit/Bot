@@ -44,5 +44,5 @@ The bridge regression and standalone controller tests pass in CI. The top-level 
 - [ ] Generate and verify the PLL's 180-degree phase-shifted clock in the ASTRA Gowin build.
 - [x] Integrate the bridge into SparrowRV slave 3 and connect the board SDRAM pins through a reproducible patch and PLL wrapper.
 - [x] Add a behavioral SDRAM pin model and controller-level byte read/write regression.
-- [ ] Add an SoC-level AXI-to-physical-SDRAM read/write regression.
+- [ ] Add a full SparrowRV CPU-to-AXI-to-physical-SDRAM read/write regression. The standalone AXI bridge, SDRAM controller and pin model are now covered together in CI.
 - [ ] Add memory-test firmware and physical board validation.
