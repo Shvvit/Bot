@@ -30,7 +30,7 @@ int main(void)
     assert(astra_arena_alloc(&arena, 8u, 8u) != 0);
     astra_shell_init(&shell, &kernel, &arena);
 
-    assert(astra_shell_execute(&shell, "version", 7u) == 0);
+    assert(astra_shell_execute(&shell, "  version  ", 11u) == 0);
     assert(strstr(output, "ASTRA-OS kernel 0.2") != 0);
     clear_output();
     assert(astra_shell_execute(&shell, "info", 4u) == 0);
@@ -62,6 +62,14 @@ int main(void)
     clear_output();
     assert(astra_shell_execute(&shell, "led 64", 6u) == -1);
     assert(last_led_mask == ASTRA_LED_AUTO_SENTINEL);
+    clear_output();
+    assert(astra_shell_execute(&shell, "led 999999999999999999999999", 28u) == -1);
+    assert(last_led_mask == ASTRA_LED_AUTO_SENTINEL);
+    assert(strstr(output, "usage:") != 0);
+    clear_output();
+    assert(astra_shell_execute(&shell, "help extra", 10u) == -1);
+    assert(strstr(output, "usage:") != 0);
+    clear_output();
     clear_output();
     assert(astra_shell_execute(&shell, "reboot", 6u) == -1);
     assert(strstr(output, "unknown command") != 0);

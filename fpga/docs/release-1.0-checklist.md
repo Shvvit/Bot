@@ -21,7 +21,9 @@ This is the first-board bring-up release, not a general-purpose desktop OS. A re
 - [x] SDRAM initialization, refresh and controller pin-level read/write simulation.
 - [x] AXI-to-SDRAM bridge full-word, byte-strobe, address-boundary and out-of-range simulation.
 - [x] CPU-issued seven-location SDRAM diagnostic against the behavioral SDRAM model.
-- [ ] Exercise malformed/overlong shell input and UART framing/error recovery in the integrated SoC simulation.
+- [x] Verify leading/trailing whitespace, malformed shell commands and numeric overflow in host tests.
+- [x] Verify overlong UART lines are discarded whole and the shell remains responsive in integrated SoC simulation.
+- [ ] Add UART peripheral framing/parity error reporting if supported by the selected SparrowRV UART hardware.
 
 ## Physical board acceptance — mandatory
 

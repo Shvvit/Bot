@@ -163,6 +163,43 @@ module tb_astra_boot;
         if (!sdram_pass_seen)
             $fatal(1, "UART SDRAM self-test did not report PASS");
 
+        /* An overlong line must be discarded as a whole, not truncated and run. */
+        wait (prompt_seen === 1'b1);
+        #(BIT_PERIOD_NS * 2.0);
+        prompt_seen = 1'b0;
+        for (i = 0; i < 70; i = i + 1)
+            send_byte(8'h78); // x
+        send_byte(8'h0d); // CR
+        wait (prompt_seen === 1'b1);
+        sdram_pass_seen = 0;
+        for (i = 0; i + 23 < rx_count; i = i + 1) begin
+            if (rx_buffer[i] == 8'h65 && rx_buffer[i+1] == 8'h72 &&
+                rx_buffer[i+2] == 8'h72 && rx_buffer[i+3] == 8'h6f &&
+                rx_buffer[i+4] == 8'h72 && rx_buffer[i+5] == 8'h3a &&
+                rx_buffer[i+6] == 8'h20 && rx_buffer[i+7] == 8'h69 &&
+                rx_buffer[i+8] == 8'h6e && rx_buffer[i+9] == 8'h70 &&
+                rx_buffer[i+10] == 8'h75 && rx_buffer[i+11] == 8'h74 &&
+                rx_buffer[i+12] == 8'h20 && rx_buffer[i+13] == 8'h74 &&
+                rx_buffer[i+14] == 8'h6f && rx_buffer[i+15] == 8'h6f &&
+                rx_buffer[i+16] == 8'h20 && rx_buffer[i+17] == 8'h6c &&
+                rx_buffer[i+18] == 8'h6f && rx_buffer[i+19] == 8'h6e &&
+                rx_buffer[i+20] == 8'h67 && rx_buffer[i+21] == 8'h3b &&
+                rx_buffer[i+22] == 8'h20 && rx_buffer[i+23] == 8'h63)
+                sdram_pass_seen = 1;
+        end
+        if (!sdram_pass_seen)
+            $fatal(1, "UART did not report and discard an overlong command");
+
+        /* The shell must remain usable after discarding an overlong line. */
+        #(BIT_PERIOD_NS * 2.0);
+        prompt_seen = 1'b0;
+        send_byte(8'h68); // h
+        send_byte(8'h65); // e
+        send_byte(8'h6c); // l
+        send_byte(8'h70); // p
+        send_byte(8'h0d); // CR
+        wait (prompt_seen === 1'b1);
+
         $display("\\nASTRA UART shell + LED + CPU/AXI/SDRAM end-to-end simulation: PASS");
         $finish;
     end

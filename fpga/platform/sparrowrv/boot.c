@@ -86,6 +86,7 @@ static void astra_shell_task(void *context)
 {
     static size_t input_length;
     static int previous_was_cr;
+    static int input_overflow;
     uint8_t ch;
     (void)context;
 
@@ -99,14 +100,19 @@ static void astra_shell_task(void *context)
     if (ch == '\r' || ch == '\n') {
         static const char newline[] = "\r\n";
         astra_console_write(newline, (uint32_t)(sizeof(newline) - 1u));
-        if (input_length != 0u)
+        if (input_overflow != 0) {
+            UART_TEXT("error: input too long; command discarded\r\n");
+        } else if (input_length != 0u) {
             (void)astra_shell_execute(&shell, input_line, input_length);
+        }
         input_length = 0u;
+        input_overflow = 0;
         astra_console_write("astra> ", 7u);
         return;
     }
 
     if (ch == 8u || ch == 127u) {
+        if (input_overflow != 0) return;
         if (input_length != 0u) {
             --input_length;
             astra_console_putc(8u);
@@ -116,9 +122,15 @@ static void astra_shell_task(void *context)
         return;
     }
 
-    if (ch >= 32u && ch < 127u && input_length < sizeof(input_line) - 1u) {
-        input_line[input_length++] = (char)ch;
-        (void)astra_console_putc(ch);
+    if (ch >= 32u && ch < 127u) {
+        if (input_overflow != 0) return;
+        if (input_length < sizeof(input_line) - 1u) {
+            input_line[input_length++] = (char)ch;
+            (void)astra_console_putc(ch);
+        } else {
+            /* Never execute a silently truncated command. Discard to EOL. */
+            input_overflow = 1;
+        }
     }
 }
 
