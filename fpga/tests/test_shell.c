@@ -135,7 +135,9 @@ int main(void)
     clear_output();
     assert(astra_shell_execute(&shell, "help", 4u) == 0);
     assert(strstr(output, "tasks") != 0);
-    assert(strstr(output, "dashboard") != 0);\n    assert(strstr(output, "calc") != 0);\n    assert(strstr(output, "write") != 0);
+    assert(strstr(output, "dashboard") != 0);
+    assert(strstr(output, "calc") != 0);
+    assert(strstr(output, "write") != 0);
     clear_output();
     assert(astra_shell_execute(&shell, "help extra", 10u) == -1);
     assert(strstr(output, "usage:") != 0);
